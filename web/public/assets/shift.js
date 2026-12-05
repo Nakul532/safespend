@@ -1,4 +1,4 @@
-import { api, esc, fmt } from "/assets/common.js";
+import { api, esc, fmt, plural } from "/assets/common.js";
 
 const S = { seed: "daily", data: null, sel: 0, opened: [], decided: {}, cur: {}, details: {}, t0: 0, left: 0, timer: null, relaxed: false, over: false };
 const main = document.getElementById("main");
@@ -49,7 +49,6 @@ function hud() {
     <button class="btn btn-s end" id="end" style="min-height:44px">End shift</button></div>`;
 }
 
-const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const caseOf = () => S.data.cases[S.sel];
 const alertsOf = (c) => c.alerts.map((id) => S.data.byId[id]);
 const kind = (c) => c.subject_type === "merchant" ? "Merchant" : c.subject_type === "owner" ? "Team" : "Agent";
@@ -79,7 +78,7 @@ function detail() {
     const out = used() >= S.data.budget;
     return `<div class="card">${caseHead(c, `${kind(c)} case ${esc(c.id)} · highest risk ${c.severity} of 10 · not opened`)}
       <ul class="case-list">${alertsOf(c).map((a) => `<li><b>${esc(cap(a.rule))}</b> <span class="muted">· risk ${a.severity} · ${fmt(a.total)}</span><br><span style="color:var(--ink-2)">${esc(human(a.explanation))}</span></li>`).join("")}</ul>
-      <button class="btn btn-p btn-lg" id="open" style="margin-top:20px" ${out ? "disabled" : ""}>Open case · uses 1 of ${S.data.budget - used()} reviews left <kbd>Enter</kbd></button>
+      <button class="btn btn-p btn-lg" id="open" style="margin-top:20px" ${out ? "disabled" : ""}>Open case · uses 1 of ${plural(S.data.budget - used(), "review")} left <kbd>Enter</kbd></button>
       ${out ? '<p class="hint">No reviews left. End the shift to see your score.</p>' : ""}</div>`;
   }
   const a = curAlert(c), many = c.alerts.length > 1;

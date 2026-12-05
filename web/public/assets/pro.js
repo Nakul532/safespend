@@ -1,4 +1,4 @@
-import { esc } from "/assets/common.js";
+import { esc, plural } from "/assets/common.js";
 
 const usd = (s) => "$" + Number(s).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const pct = (x, d = 1) => x == null ? "—" : (100 * x).toFixed(d) + "%";
@@ -101,7 +101,7 @@ function newer(d) {
     <p class="small muted">A hand classification of p2's ${d.e3v4_review.unsupported_lines} unsupported lines (${Object.entries(d.e3v4_review.unsupported_by_type).filter(([, x]) => x.count).map(([k, x]) => `${esc(k)}: ${x.count}`).join("; ")}) and a v3-to-v4 text checklist comparison are in eval/results/e3_v4_review.json.</p>
     <h3>Earlier version (E3 v3, kept as reported)</h3>
     <p>${e.alerts} alerts, prompt ${esc(e.investigator_prompt)}: of ${t.raw_sentences} sentences, ${kept} were kept and ${t.notes_shown} of ${e.alerts} alerts kept a note. Judge: ${v.supported} supported (${Math.round(100 * v.supported / kept)}%), ${v.partly || 0} partly, ${v.unsupported || 0} unsupported.</p>
-    <p><strong>Hand review of v3 notes, reported separately by source.</strong> Owner hand-scored (${ho.notes} note, ${ho.lines} line): ${ho.supported} supported, ${ho.useful_y} useful, ${ho.useful_partly} partly useful. AI-drafted verdicts approved by the owner, not human-verified (${ha.notes} notes, ${ha.lines} lines): ${ha.supported} of ${ha.lines} supported, ${ha.useful_y} useful, ${ha.useful_partly} partly useful; recommendation agreed on ${ha.rec_ok} of ${ha.rec_n}. That is far below the judge's rate on v3, which is why v4 moved the figures into code.</p>`;
+    <p><strong>Hand review of v3 notes, reported separately by source.</strong> Owner hand-scored (${plural(ho.notes, "note")}, ${plural(ho.lines, "line")}): ${ho.supported} supported, ${ho.useful_y} useful, ${ho.useful_partly} partly useful. AI-drafted verdicts approved by the owner, not human-verified (${plural(ha.notes, "note")}, ${plural(ha.lines, "line")}): ${ha.supported} of ${ha.lines} supported, ${ha.useful_y} useful, ${ha.useful_partly} partly useful; recommendation agreed on ${ha.rec_ok} of ${ha.rec_n}. That is far below the judge's rate on v3, which is why v4 moved the figures into code.</p>`;
 }
 
 

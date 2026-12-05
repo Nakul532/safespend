@@ -35,6 +35,7 @@ from .reason_codes import ReasonCode
 from .registry import Registry
 from .sanctions import SanctionsScreener
 from .signing import Signer
+from .text import plural
 
 # Approval failures that leave the payment waiting for a (new) human approval.
 _WAITS_FOR_APPROVAL = {ReasonCode.APPROVAL_REQUIRED, ReasonCode.APPROVAL_EXPIRED,
@@ -137,7 +138,7 @@ class PolicyEngine:
                 return CheckResult(
                     ReasonCode.LOOKALIKE_REVIEW,
                     f"'{m.merchant_name}' resembles trusted merchant '{m.resembles_name}' (edit distance {m.distance}); "
-                    f"with {len(trusted)} trusted merchants this is held for a human",
+                    f"with {plural(len(trusted), 'trusted merchant')} this is held for a human",
                 )
             return CheckResult(
                 ReasonCode.LOOKALIKE_MERCHANT,
@@ -217,7 +218,7 @@ class PolicyEngine:
         if n >= c.agent.max_payments_per_window:
             return CheckResult(
                 ReasonCode.VELOCITY_EXCEEDED,
-                f"{n} payments in the last {self.config.velocity_window_seconds}s; limit is {c.agent.max_payments_per_window}",
+                f"{plural(n, 'payment')} in the last {self.config.velocity_window_seconds}s; limit is {c.agent.max_payments_per_window}",
             )
         return None
 
@@ -230,7 +231,7 @@ class PolicyEngine:
         if n >= cap:
             return CheckResult(
                 ReasonCode.OWNER_VELOCITY_EXCEEDED,
-                f"owner {c.agent.owner_id}'s agents made {n} payments in the last {self.config.velocity_window_seconds}s; limit is {cap}",
+                f"owner {c.agent.owner_id}'s agents made {plural(n, 'payment')} in the last {self.config.velocity_window_seconds}s; limit is {cap}",
             )
         return None
 

@@ -3,6 +3,8 @@ export const fmt = (micros) => {
   const v = Math.round(Number(micros || 0) / 10000) / 100;
   return (v < 0 ? "−$" : "$") + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 };
+// "1 review", "3 reviews". Mirrors safespend/text.py plural().
+export const plural = (n, w, many) => `${n} ${n === 1 ? w : (many || w + "s")}`;
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export async function api(path, body) {
   const opt = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };

@@ -14,6 +14,7 @@ from .config import BreakerConfig
 from .ledger import Ledger
 from .money import fmt_usd
 from .registry import Registry
+from .text import plural
 
 
 class BreakerError(Exception):
@@ -83,7 +84,7 @@ class CircuitBreaker:
                     if t is not None:
                         agents.add(t.agent_id)
             self.trip(
-                f"{len(recent)} AML alerts in {self._config.alert_window_seconds}s reached the limit of {self._config.alert_limit}",
+                f"{plural(len(recent), 'AML alert')} in {self._config.alert_window_seconds}s reached the limit of {self._config.alert_limit}",
                 agents,
                 {"alert_count": len(recent), "alert_limit": self._config.alert_limit},
             )

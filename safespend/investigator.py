@@ -25,6 +25,7 @@ from .aml.rules import Alert
 from .evidence import MAX_LINKS, PACK_VERSION, Pack, build
 from .money import fmt_usd
 from .llm.client import LlmConfigError, LlmError, LlmRateLimited
+from .text import plural
 
 PROMPT_VERSION = "v4-p4"  # v4-p4 (post-results): code writes the summary and the reason; the model writes why it matters, questions, actions
 # v4-p3: v4-p3 (post-results): timing only through the pack's timing label
@@ -100,10 +101,6 @@ Reply with JSON only:
  "recommendation": "escalate" | "clear" | "more_info"}"""
 
 
-def _plural(n: int, word: str) -> str:
-    return f"{n} {word}{'' if n == 1 else 's'}"
-
-
 def code_summary(pack: Pack) -> dict:
     """The summary's first sentence, written by code from the pack (p4)."""
     a = pack.alert
@@ -127,8 +124,8 @@ def code_summary(pack: Pack) -> dict:
         trust = "all to trusted merchants"
     else:
         trust = f"{len(untrusted)} of {nm} merchants untrusted"
-    text = (f"{TYPOLOGY.get(str(a.rule), str(a.rule))}: {_plural(n, 'payment')} {'totalling' if n > 1 else 'of'} {fmt_usd(ov.data['total'])} "
-            f"from {_plural(na, 'agent')} to {_plural(nm, 'merchant')}, {when}, {share}; {trust}.").replace(", ;", ";")
+    text = (f"{TYPOLOGY.get(str(a.rule), str(a.rule))}: {plural(n, 'payment')} {'totalling' if n > 1 else 'of'} {fmt_usd(ov.data['total'])} "
+            f"from {plural(na, 'agent')} to {plural(nm, 'merchant')}, {when}, {share}; {trust}.").replace(", ;", ";")
     cites = [ov.id, span.id] + [f.id for f in agents] + [f.id for f in merchants]
     return {"text": text, "cites": cites, "by": "code"}
 
@@ -146,13 +143,13 @@ def code_reason(pack: Pack) -> dict:
         cites += [f.id for f in pack.facts if f.kind == "agent"]
     risky = [f for f in pack.facts if f.kind == "merchant" and not f.data.get("trusted")]
     if risky:
-        parts.append(f"{_plural(len(risky), 'untrusted merchant')} involved.")
+        parts.append(f"{plural(len(risky), 'untrusted merchant')} involved.")
         cites += [f.id for f in risky]
     links = [f for f in pack.facts if f.kind == "link"]
     if links:
         inq = sum("in your queue" in f.text and "not in your queue" not in f.text for f in links)
         many = "at least " if len(links) >= MAX_LINKS else ""
-        parts.append(f"Linked to {many}{_plural(len(links), 'other alert')} on the same untrusted merchants, owner or agents ({inq} of those in your queue).")
+        parts.append(f"Linked to {many}{plural(len(links), 'other alert')} on the same untrusted merchants, owner or agents ({inq} of those in your queue).")
         cites += [f.id for f in links]
     return {"text": " ".join(parts), "cites": cites, "by": "code"}
 

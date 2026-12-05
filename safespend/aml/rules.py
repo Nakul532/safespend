@@ -22,6 +22,7 @@ from ..models import sha256_hex
 from ..money import fmt_usd, usd
 from ..reason_codes import ReasonCode
 from ..registry import Registry
+from ..text import plural
 
 HIGH_RISK_CATEGORIES = frozenset({"gift_cards", "crypto_exchange", "money_transfer", "gambling", "prepaid_cards"})
 
@@ -130,7 +131,7 @@ def structuring(txns: list[LedgerTxn], reg: Registry, cfg: AmlConfig) -> list[Al
             total = sum(t.amount for t in ep)
             alerts.append(_make_alert(
                 ReasonCode.AML_STRUCTURING, 8, "agent", agent_id, ep,
-                f"{len(ep)} payments each just under the {fmt_usd(thr)} approval threshold, totalling {fmt_usd(total)}.",
+                f"{plural(len(ep), 'payment')} each just under the {fmt_usd(thr)} approval threshold, totalling {fmt_usd(total)}.",
                 {"count": len(ep), "total_micros": total, "threshold_micros": thr},
             ))
     return alerts
@@ -152,7 +153,7 @@ def team_structuring(txns: list[LedgerTxn], reg: Registry, cfg: AmlConfig) -> li
             total = sum(t.amount for t in ep)
             alerts.append(_make_alert(
                 ReasonCode.AML_TEAM_STRUCTURING, 8, "owner", owner_id, ep,
-                f"{len(ep)} payments from {len(agents)} agents of one owner, each just under its approval threshold, totalling {fmt_usd(total)}.",
+                f"{plural(len(ep), 'payment')} from {plural(len(agents), 'agent')} of one owner, each just under its approval threshold, totalling {fmt_usd(total)}.",
                 {"count": len(ep), "agents": agents, "total_micros": total},
             ))
     return alerts
@@ -179,7 +180,7 @@ def velocity_spike(txns: list[LedgerTxn], reg: Registry, cfg: AmlConfig) -> list
         for ep in _episodes(ts, window, hit):
             alerts.append(_make_alert(
                 ReasonCode.AML_VELOCITY_SPIKE, 6, "agent", agent_id, ep,
-                f"{len(ep)} payments in a burst, far above this agent's usual rate.",
+                f"{plural(len(ep), 'payment')} in a burst, far above this agent's usual rate.",
                 {"count": len(ep)},
             ))
     return alerts
@@ -192,7 +193,7 @@ def rapid_fire(txns: list[LedgerTxn], reg: Registry, cfg: AmlConfig) -> list[Ale
                             lambda w: len(w) >= cfg.rapid_fire_min_count):
             alerts.append(_make_alert(
                 ReasonCode.AML_RAPID_FIRE, 5, "agent", agent_id, ep,
-                f"{len(ep)} payments with at least {cfg.rapid_fire_min_count} inside {cfg.rapid_fire_window_seconds}s.",
+                f"{plural(len(ep), 'payment')} with at least {cfg.rapid_fire_min_count} inside {cfg.rapid_fire_window_seconds}s.",
                 {"count": len(ep)},
             ))
     return alerts
@@ -205,7 +206,7 @@ def round_amounts(txns: list[LedgerTxn], reg: Registry, cfg: AmlConfig) -> list[
         for ep in _episodes(rounds, timedelta(hours=cfg.round_window_hours), lambda w: len(w) >= cfg.round_min_count):
             alerts.append(_make_alert(
                 ReasonCode.AML_ROUND_AMOUNTS, 4, "agent", agent_id, ep,
-                f"{len(ep)} payments in exact multiples of {fmt_usd(cfg.round_unit)}.",
+                f"{plural(len(ep), 'payment')} in exact multiples of {fmt_usd(cfg.round_unit)}.",
                 {"count": len(ep), "unit_micros": cfg.round_unit},
             ))
     return alerts
@@ -249,7 +250,7 @@ def new_merchant_burst(txns: list[LedgerTxn], reg: Registry, cfg: AmlConfig) -> 
         for ep in _episodes(firsts[1:], window, hit):
             alerts.append(_make_alert(
                 ReasonCode.AML_NEW_MERCHANT_BURST, 6, "agent", agent_id, ep,
-                f"{len(ep)} first-time merchants inside {cfg.new_merchant_window_hours}h.",
+                f"{plural(len(ep), 'first-time merchant')} inside {cfg.new_merchant_window_hours}h.",
                 {"count": len(ep), "merchants": sorted({t.merchant_id for t in ep})},
             ))
     return alerts
@@ -268,7 +269,7 @@ def dormant_then_active(txns: list[LedgerTxn], reg: Registry, cfg: AmlConfig) ->
             if len(after) >= cfg.dormant_burst_count:
                 alerts.append(_make_alert(
                     ReasonCode.AML_DORMANT_THEN_ACTIVE, 5, "agent", agent_id, after,
-                    f"Idle for {idle.days} days, then {len(after)} payments within {cfg.dormant_burst_hours}h.",
+                    f"Idle for {plural(idle.days, 'day')}, then {plural(len(after), 'payment')} within {cfg.dormant_burst_hours}h.",
                     {"idle_days": idle.days, "count": len(after)},
                 ))
     return alerts
@@ -286,7 +287,7 @@ def fan_in(txns: list[LedgerTxn], reg: Registry, cfg: AmlConfig) -> list[Alert]:
             agents = sorted({t.agent_id for t in ep})
             alerts.append(_make_alert(
                 ReasonCode.AML_FAN_IN, 7, "merchant", merchant_id, ep,
-                f"{len(agents)} different agents paid untrusted merchant '{m.name}' within {cfg.fan_in_window_hours}h.",
+                f"{plural(len(agents), 'different agent')} paid untrusted merchant '{m.name}' within {cfg.fan_in_window_hours}h.",
                 {"agents": agents, "count": len(ep)},
             ))
     return alerts

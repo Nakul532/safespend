@@ -11,6 +11,7 @@ from datetime import datetime, timedelta
 
 from .aml.rules import Alert
 from .money import fmt_usd
+from .text import plural
 
 PACK_VERSION = "p4"  # p4 (post-results): pack lines unchanged from p3; the note's summary and reason are written by code from them
 # p3: p3 (post-results): code-computed timing labels on span and busiest-stretch lines
@@ -184,7 +185,7 @@ def build(alert: Alert, txns_by_id: dict, registry, *, pool=(), queue=frozenset(
     if history:
         usual = Counter(mname(t.merchant_id) for t in history)
         days = max(1.0, (history[-1].timestamp - history[0].timestamp).total_seconds() / 86400)
-        add("history", f"Before this alert, {alert.subject_id} made {len(history)} payments over {dur(history[-1].timestamp - history[0].timestamp)} "
+        add("history", f"Before this alert, {alert.subject_id} made {plural(len(history), 'payment')} over {dur(history[-1].timestamp - history[0].timestamp)} "
             f"(about {len(history) / days:.1f} a day), mostly to " + ", ".join(n for n, _ in usual.most_common(4)) + ".")
     # Rows: the largest always, then the rest in time order, up to MAX_ROWS.
     keep = {t.txn_id for t in top}
