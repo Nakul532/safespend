@@ -17,3 +17,7 @@
 ## Deployed (2026-11-16)
 - Production: https://safespend-nakul.vercel.app (Vercel project `safespend`, deploys on push to main). `/api/health` reports database and key status without values.
 - README notices with the live URL and repo link pushed to agentpay-ai and Complianceguard-ai.
+
+## Public vault counter reset (2026-12-04)
+- The owner deleted the `vault` row (`id = 1`) in the Turso console; `/api/vault` now reports zeros. No other table was touched.
+- Totals before the reset (aggregates only): 4 attempts, 3 caught, $9,650.00 protected, $3,400.00 lost. To restore: `INSERT INTO vault (id, protected, lost, attempts, caught) VALUES (1, 9650000000, 3400000000, 4, 3);` (micro-dollars).
