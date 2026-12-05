@@ -102,7 +102,7 @@ def _densest(txns: list) -> list:
     return best
 
 
-def build(alert: Alert, txns_by_id: dict, registry, *, pool=(), queue=frozenset(), history=None) -> Pack:
+def build(alert: Alert, txns_by_id: dict, registry, *, pool=(), queue=frozenset(), history=None, case=frozenset()) -> Pack:
     txns = sorted((txns_by_id[t] for t in alert.txn_ids), key=lambda t: (t.timestamp, t.txn_id))
     thr = {t.txn_id: registry.agents[t.agent_id].approval_threshold for t in txns if t.agent_id in registry.agents}
     pct = {t.txn_id: 100.0 * t.amount / thr[t.txn_id] for t in txns if thr.get(t.txn_id)}
@@ -179,7 +179,7 @@ def build(alert: Alert, txns_by_id: dict, registry, *, pool=(), queue=frozenset(
         if shared:
             links += 1
             add("link", f"Also flagged: {o.alert_id} ({str(o.rule).replace('AML_', '').replace('_', ' ').lower()}, severity {o.severity}, "
-                f"{'in your queue' if o.alert_id in queue else 'not in your queue'}, raised {ts(o.raised_at)}) shares {'; '.join(shared)}.",
+                f"{'in your queue' if o.alert_id in queue else 'not in your queue'}{', in this case' if o.alert_id in case else ''}, raised {ts(o.raised_at)}) shares {'; '.join(shared)}.",
                 alert=o.alert_id)
     if history:
         usual = Counter(mname(t.merchant_id) for t in history)

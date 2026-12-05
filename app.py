@@ -16,7 +16,7 @@ from safespend.evidence import build as build_pack
 from safespend.investigator import Investigator
 from safespend.llm import GroqClient
 from safespend.money import fmt_usd
-from safespend.synth import best, generate, ranked, score
+from safespend.synth import best_cases, cases, generate, ranked, score
 from web import store
 from web.game.agent import UNREADABLE, AgentUnavailable, propose
 from web.game.levels import ORDER, WORLDS, policy_for
@@ -233,12 +233,23 @@ def alert_row(sh, a):
             "raised_at": a.raised_at.isoformat(), "explanation": a.explanation}
 
 
+def case_rows(sh):
+    by_alert = {a.alert_id: a for a in sh.alerts}
+    out = []
+    for c in cases(sh):
+        al = [by_alert[i] for i in c.alert_ids]
+        out.append({"id": c.case_id, "subject": subject_name(sh, al[0]), "subject_type": c.subject_type, "alerts": list(c.alert_ids),
+                    "severity": max(a.severity for a in al), "total": sum(sh.by_id[t].amount for a in al for t in a.txn_ids),
+                    "payments": sum(len(a.txn_ids) for a in al)})
+    return out
+
+
 @app.get("/api/shift")
 def shift():
     seed = shift_seed()
     sh = generate(seed)
     return respond({"seed": seed, "budget": SHIFT_BUDGET, "seconds": SHIFT_SECONDS,
-                    "alerts": [alert_row(sh, a) for a in sh.alerts]})
+                    "alerts": [alert_row(sh, a) for a in sh.alerts], "cases": case_rows(sh)})
 
 
 @app.post("/api/shift/open")
@@ -258,13 +269,14 @@ def shift_open():
     if a.subject_type == "agent":
         hist = [t for t in sh.txns if t.agent_id == a.subject_id and t.timestamp < a.raised_at - timedelta(hours=1)][-60:]
     queue = frozenset(x.alert_id for x in sh.alerts)
-    pack = build_pack(a, sh.by_id, sh.registry, pool=sh.pool, queue=queue, history=hist)
+    same = frozenset(next(c.alert_ids for c in cases(sh) if a.alert_id in c.alert_ids))
+    pack = build_pack(a, sh.by_id, sh.registry, pool=sh.pool, queue=queue, history=hist, case=same)
     note = None
     client = llm()
     if client is not None and not store.take([("visitor_notes", vid[0], store.CAPS["visitor_notes"]),
                                               ("site_notes", "all", store.CAPS["site_notes"])]):
         n = Investigator(client, model=CHECK_MODEL, store=store.KV("inv:"), max_retries=2).draft(
-            a, sh.by_id, sh.registry, hist, pool=sh.pool, queue=queue)
+            a, sh.by_id, sh.registry, hist, pool=sh.pool, queue=queue, case=same)
         note = n.as_dict()
     return respond({"alert": alert_row(sh, a), "transactions": rows, "case_note": note,
                     "pack": [{"id": f.id, "kind": f.kind, "text": f.text, "txns": list(f.txns)} for f in pack.facts]}, vid)
@@ -274,10 +286,13 @@ def shift_open():
 def shift_score():
     body = request.get_json(force=True, silent=True) or {}
     sh = generate(shift_seed())
-    ids = {a.alert_id for a in sh.alerts}
-    opened = [x for x in (body.get("opened") or []) if x in ids][:SHIFT_BUDGET]
-    escalated = [x for x in (body.get("escalated") or []) if x in opened]
-    you, eng, top = score(sh, escalated), score(sh, ranked(sh)[:SHIFT_BUDGET]), score(sh, best(sh, SHIFT_BUDGET))
+    # Opening a case uses one review; only alerts inside opened cases can be escalated.
+    by_case = {c.case_id: c.alert_ids for c in cases(sh)}
+    opened = list(dict.fromkeys(x for x in (body.get("opened") or []) if x in by_case))[:SHIFT_BUDGET]
+    allowed = {i for c in opened for i in by_case[c]}
+    escalated = list(dict.fromkeys(x for x in (body.get("escalated") or []) if x in allowed))
+    # The engine's top 15 alerts span at most 15 cases, so its picks fit the same case budget.
+    you, eng, top = score(sh, escalated), score(sh, ranked(sh)[:SHIFT_BUDGET]), score(sh, best_cases(sh, SHIFT_BUDGET))
     truth = {a.alert_id: sh.alert_truth(a) for a in sh.alerts}
     return respond({"you": you, "engine_ranked": eng, "best": top, "truth": truth, "engine_order": ranked(sh)[:SHIFT_BUDGET],
                     "penalty_note": "ASSUMPTION: a false alarm costs $50.00 of analyst time (simulated)."})

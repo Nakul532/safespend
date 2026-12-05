@@ -51,11 +51,28 @@ def test_shift_endpoints(tmp_path, monkeypatch):
     c, _ = client(tmp_path, monkeypatch)
     q = c.get("/api/shift?seed=42").get_json()
     assert len(q["alerts"]) == 60 and q["budget"] == 15 and "laundering" not in str(q["alerts"][0])
-    ids = [a["id"] for a in q["alerts"][:20]]
-    s = c.post("/api/shift/score", json={"seed": 42, "opened": ids, "escalated": ids}).get_json()
+    assert sorted(i for k in q["cases"] for i in k["alerts"]) == sorted(a["id"] for a in q["alerts"])
+    cids = [k["id"] for k in q["cases"][:15]]
+    ids = [i for k in q["cases"][:15] for i in k["alerts"]]
+    s = c.post("/api/shift/score", json={"seed": 42, "opened": cids, "escalated": ids}).get_json()
     assert s["you"]["false_alarms"] >= 0 and len(s["engine_order"]) == 15
     o = c.post("/api/shift/open", json={"seed": 42, "alert_id": ids[0]}).get_json()
     assert o["transactions"] and o["case_note"] is None  # no model configured: no note, never a fake one
+
+
+def test_shift_score_enforces_the_case_budget(tmp_path, monkeypatch):
+    c, _ = client(tmp_path, monkeypatch)
+    q = c.get("/api/shift?seed=42").get_json()
+    every = [k["id"] for k in q["cases"]]
+    ids = [a["id"] for a in q["alerts"]]
+    capped = c.post("/api/shift/score", json={"seed": 42, "opened": every, "escalated": ids}).get_json()["you"]
+    first15 = [i for k in q["cases"][:15] for i in k["alerts"]]
+    assert capped == c.post("/api/shift/score", json={"seed": 42, "opened": every[:15], "escalated": first15}).get_json()["you"]
+    # Escalations outside an opened case are ignored; alert ids are not case ids.
+    outside = c.post("/api/shift/score", json={"seed": 42, "opened": every[:1], "escalated": ids}).get_json()["you"]
+    only = c.post("/api/shift/score", json={"seed": 42, "opened": every[:1], "escalated": q["cases"][0]["alerts"]}).get_json()["you"]
+    assert outside == only
+    assert c.post("/api/shift/score", json={"seed": 42, "opened": ids, "escalated": ids}).get_json()["you"]["false_alarms"] == 0
 
 
 def test_every_dollar_amount_in_api_text_has_exactly_two_decimals(tmp_path, monkeypatch):

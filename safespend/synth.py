@@ -215,6 +215,32 @@ def ranked(shift: Shift) -> list[str]:
     return [a.alert_id for a in sorted(shift.alerts, key=lambda a: (-a.severity, -sum(shift.by_id[t].amount for t in a.txn_ids)))]
 
 
+@dataclass(frozen=True)
+class Case:
+    """Every queue alert about one subject (an agent, a merchant or an owner). Cases never chain into each other."""
+    case_id: str
+    subject_type: str
+    subject_id: str
+    alert_ids: tuple[str, ...]
+
+
+def cases(shift: Shift) -> list[Case]:
+    """One case per subject, in the order each case's first alert was raised; alerts inside a case keep time order."""
+    groups: dict[tuple[str, str], list[Alert]] = {}
+    for a in sorted(shift.alerts, key=lambda a: (a.raised_at, a.alert_id)):
+        groups.setdefault((a.subject_type, a.subject_id), []).append(a)
+    return [Case(f"C{i:02d}", st, sid, tuple(a.alert_id for a in g)) for i, ((st, sid), g) in enumerate(groups.items(), 1)]
+
+
+def best_cases(shift: Shift, budget: int) -> list[str]:
+    """Best possible picks when opening a case uses one review: the cases holding the most laundering dollars,
+    escalating only their laundering alerts."""
+    by_alert = {a.alert_id: a for a in shift.alerts}
+    gain = lambda c: sum(shift.alert_truth(by_alert[i])["laundering_micros"] for i in c.alert_ids)
+    top = [c for c in sorted(cases(shift), key=lambda c: -gain(c))[:budget] if gain(c) > 0]
+    return [i for c in top for i in c.alert_ids if shift.alert_truth(by_alert[i])["laundering"]]
+
+
 def best(shift: Shift, budget: int) -> list[str]:
     """Best possible picks with the budget (greedy by laundering dollars)."""
     gain = lambda a: sum(shift.by_id[t].amount for t in a.txn_ids if t in shift.txn_pattern)

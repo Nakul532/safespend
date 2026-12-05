@@ -21,7 +21,7 @@
   .qrow:hover { background:var(--raise); }
   .qrow[aria-current="true"] { background:var(--lime-tint); box-shadow:inset 3px 0 0 var(--lime); }
   .qrow.done { color:var(--ink-3); }
-  .qrow b { display:block; font-weight:600; } .qrow .sub { display:block; font-size:14px; color:var(--ink-3); }
+  .qrow b { display:block; font-weight:600; } .qrow .sub { display:block; font-size:14px; color:var(--ink-3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .qrow .amt { display:block; font:400 15px var(--mono); text-align:right; } .qrow .sev { display:block; font:400 11px var(--mono); color:var(--ink-3); text-align:right; text-transform:uppercase; letter-spacing:.04em; }
   .pill { font:500 10px var(--mono); letter-spacing:.06em; border:1px solid currentColor; padding:0 4px; margin-left:6px; }
   .alert-col { display:grid; gap:16px; }
@@ -30,7 +30,14 @@
   .summary { margin:18px 0 0; font-size:19px; line-height:1.45; }
   .rec { padding:4px 12px; background:var(--lime-tint); color:var(--lime); font-weight:600; font-size:14px; }
   .rec.clear { background:var(--raise); color:var(--ink); } .rec.more_info { background:var(--tint-held); color:var(--held); }
-  .decide { display:flex; flex-wrap:wrap; gap:12px; margin-top:22px; }
+  .case-list { list-style:none; margin:18px 0 0; padding:0; border-top:1px solid var(--line); }
+  .case-list li { padding:12px 0; border-bottom:1px solid var(--line); }
+  .case-tabs { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:1px; margin-top:18px; background:var(--line); border:1px solid var(--line); }
+  .ctab { display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-height:60px; padding:10px 12px; border:0; background:var(--surface); color:var(--ink); font:inherit; text-align:left; cursor:pointer; }
+  .ctab:hover { background:var(--raise); }
+  .ctab[aria-current="true"] { background:var(--lime-tint); box-shadow:inset 0 -3px 0 var(--lime); }
+  .ctab .mono { font-size:13px; color:var(--ink-3); } .ctab .pill { margin:4px 0 0; }
+  .decide { flex-wrap:wrap; gap:12px; margin-top:22px; }
   @media (max-width:860px) { .layout { grid-template-columns:1fr; } #detail { order:-1; } .queue { max-height:none; } .alert-h h1 { font-size:38px; } .alert-amt { text-align:left; } }
 </style>
 </head>
@@ -41,7 +48,7 @@
   <span class="simtag">Simulated money only</span>
 </div></header>
 <main class="wrap" id="main"><p class="muted">Loading…</p></main>
-<footer class="foot"><div class="wrap">Keys: J / K move · Enter open · E escalate · C clear · Summaries and the basis for each recommendation are written by code from the ledger. The AI investigator writes only why it matters, open questions and actions, and code checks every line against the evidence before it shows.</div></footer>
+<footer class="foot"><div class="wrap">Keys: J / K move between cases · Enter open · N next alert in the case · E escalate · C clear · Summaries and the basis for each recommendation are written by code from the ledger. The AI investigator writes only why it matters, open questions and actions, and code checks every line against the evidence before it shows.</div></footer>
 <script type="module" src="/assets/shift.js"></script>
 </body>
 </html>

@@ -289,8 +289,9 @@ class Investigator:
         if cache_dir:
             cache_dir.mkdir(parents=True, exist_ok=True)
 
-    def draft(self, alert: Alert, txns_by_id: dict, registry, history: list | None = None, *, pool=(), queue=frozenset()) -> CaseNote:
-        pack = build(alert, txns_by_id, registry, pool=pool, queue=queue, history=history)
+    def draft(self, alert: Alert, txns_by_id: dict, registry, history: list | None = None, *, pool=(), queue=frozenset(),
+              case=frozenset()) -> CaseNote:
+        pack = build(alert, txns_by_id, registry, pool=pool, queue=queue, history=history, case=case)
         ev, idents = pack.text(registry), identifiers_for(pack, registry)
         key = hashlib.sha256(json.dumps(["investigator", PROMPT_VERSION, PACK_VERSION, self.model, SYSTEM_PROMPT, ev]).encode()).hexdigest()
         path = self.cache_dir / f"{key}.json" if self.cache_dir else None
