@@ -1,32 +1,47 @@
 <!doctype html>
-<html lang="en" class="theme-dark">
+<html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0D0D0C">
 <title>Analyst shift · SafeSpend</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/app.css">
 <style>
-  .hud { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0; }
-  .hud .stat { flex:0 1 auto; min-width:150px; }
+  .hud { display:flex; flex-wrap:wrap; align-items:center; gap:12px 32px; margin:24px 0 20px; padding:14px 20px; border:1px solid var(--line); background:var(--surface); }
+  .hud .k { font:500 11px var(--mono); text-transform:uppercase; letter-spacing:.06em; color:var(--ink-3); margin-right:8px; }
+  .hud .n { font:500 22px var(--mono); font-variant-numeric:tabular-nums; }
+  .hud .end { margin-left:auto; }
   .layout > * { min-width:0; }
-  .layout { display:grid; grid-template-columns:minmax(320px, 1fr) 1.2fr; gap:16px; align-items:start; padding-bottom:24px; }
-  .queue tr { cursor:pointer; } .queue tr[aria-selected="true"] td { background:color-mix(in srgb, var(--indigo) 18%, var(--surface)); }
-  .queue tr.done td { color:var(--ink-2); } .queue td .pill { font:600 11px var(--mono); border:1px solid currentColor; border-radius:4px; padding:0 4px; }
-  .note li { margin-bottom:8px; } .cite { font:500 13px var(--mono); background:none; border:1px solid var(--indigo); color:var(--indigo); border-radius:4px; padding:0 10px; min-height:44px; min-width:44px; cursor:pointer; margin:2px; }
-  tr.hl td { background:var(--tint-held); }
-  .sev { font:600 13px var(--mono); }
-  @media (max-width:860px) { .layout { grid-template-columns:1fr; } #detail { order:-1; } .hide-m { display:none; } }
+  .layout { display:grid; grid-template-columns:minmax(300px, 380px) 1fr; gap:24px; align-items:start; padding-bottom:24px; }
+  .queue { background:var(--surface); border:1px solid var(--line); padding:8px; max-height:calc(100vh - 120px); overflow:auto; }
+  .queue .qh { display:flex; justify-content:space-between; padding:8px 12px; }
+  .queue ul { list-style:none; margin:0; padding:0; }
+  .qrow { display:flex; width:100%; justify-content:space-between; gap:12px; padding:12px; min-height:60px; text-align:left; border:0; background:transparent; color:var(--ink); font:inherit; cursor:pointer; }
+  .qrow:hover { background:var(--raise); }
+  .qrow[aria-current="true"] { background:var(--lime-tint); box-shadow:inset 3px 0 0 var(--lime); }
+  .qrow.done { color:var(--ink-3); }
+  .qrow b { display:block; font-weight:600; } .qrow .sub { display:block; font-size:14px; color:var(--ink-3); }
+  .qrow .amt { display:block; font:400 15px var(--mono); text-align:right; } .qrow .sev { display:block; font:400 11px var(--mono); color:var(--ink-3); text-align:right; text-transform:uppercase; letter-spacing:.04em; }
+  .pill { font:500 10px var(--mono); letter-spacing:.06em; border:1px solid currentColor; padding:0 4px; margin-left:6px; }
+  .alert-col { display:grid; gap:16px; }
+  .alert-h h1 { font-size:44px; line-height:1; margin:8px 0 0; }
+  .alert-amt { text-align:right; } .alert-amt .a { font:500 36px var(--mono); letter-spacing:-.02em; }
+  .summary { margin:18px 0 0; font-size:19px; line-height:1.45; }
+  .rec { padding:4px 12px; background:var(--lime-tint); color:var(--lime); font-weight:600; font-size:14px; }
+  .rec.clear { background:var(--raise); color:var(--ink); } .rec.more_info { background:var(--tint-held); color:var(--held); }
+  .decide { display:flex; flex-wrap:wrap; gap:12px; margin-top:22px; }
+  @media (max-width:860px) { .layout { grid-template-columns:1fr; } #detail { order:-1; } .queue { max-height:none; } .alert-h h1 { font-size:38px; } .alert-amt { text-align:left; } }
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="/">Safe<b>Spend</b></a>
-  <nav class="nav" aria-label="Main"><a href="/play">Break the bank</a><a href="/shift" aria-current="page">Analyst shift</a><a href="/pro">For professionals</a></nav>
+  <a class="brand" href="/">SafeSpend</a>
+  <nav class="nav" aria-label="Main"><a href="/play"><span>01</span>Play</a><a href="/shift" aria-current="page"><span>02</span>Analyst shift</a><a href="/pro"><span>03</span>Evidence</a></nav>
+  <span class="simtag">Simulated money only</span>
 </div></header>
-<div class="sim"><div class="wrap"><p><strong>Simulated money on synthetic data.</strong> The alerts come from SafeSpend's real AML rules; the laundering was planted by a seeded generator.</p></div></div>
 <main class="wrap" id="main"><p class="muted">Loading…</p></main>
-<footer class="foot"><div class="wrap">Keys: J / K move · Enter open · E escalate · C clear · Case notes are drafted by an AI investigator; code checks every cited transaction and drops any sentence with a number.</div></footer>
+<footer class="foot"><div class="wrap">Keys: J / K move · Enter open · E escalate · C clear · Summaries and the basis for each recommendation are written by code from the ledger. The AI investigator writes only why it matters, open questions and actions, and code checks every line against the evidence before it shows.</div></footer>
 <script type="module" src="/assets/shift.js"></script>
 </body>
 </html>

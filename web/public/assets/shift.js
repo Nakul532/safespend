@@ -3,13 +3,17 @@ import { api, esc, fmt } from "/assets/common.js";
 const S = { seed: "daily", data: null, sel: 0, opened: [], decided: {}, detail: null, t0: 0, left: 0, timer: null, relaxed: false, over: false };
 const main = document.getElementById("main");
 
+// Display only: "agent_28" reads as "Agent 28". The underlying IDs are unchanged.
+const human = (t) => String(t ?? "").replace(/\bagent_0*(\d+)\b/g, "Agent $1");
+const cap = (t) => t ? t[0].toUpperCase() + t.slice(1) : t;
+
 function intro() {
-  main.innerHTML = `<section class="card" style="margin:24px 0;max-width:760px">
-    <p class="eyebrow">Analyst shift</p><h1>You have three minutes and room for 15 reviews.</h1>
-    <p>Sixty alerts are waiting. Some are laundering; most are agents doing their jobs. Opening an alert uses one review and shows the evidence and the AI investigator's case note. Escalate what looks like laundering; clear the rest.</p>
+  main.innerHTML = `<section style="padding:72px 0 40px;max-width:820px">
+    <p class="eyebrow lime">02 · Analyst shift</p><h1 style="font-size:80px">Three minutes. Fifteen reviews.</h1>
+    <p class="lead" style="margin-top:24px">Sixty alerts are waiting. Some are laundering; most are agents doing their jobs. Opening an alert uses one review and shows the evidence and the AI investigator's note. Escalate what looks like laundering; clear the rest.</p>
     <p class="muted">Score: laundering caught, false alarms (each costs $50.00 of analyst time, an assumption), and money recovered by holding the agent early. At the end you'll see how SafeSpend's own ranked queue did with the same 15 reviews.</p>
-    <label class="chk"><input type="checkbox" id="relaxed"> <span>Relaxed mode: no timer</span></label>
-    <div class="actions" style="margin-top:12px"><button class="btn btn-p" id="start-daily">Start today's shift</button><button class="btn btn-s" id="start-practice">Practice shift</button></div>
+    <label class="chk" style="margin-top:20px"><input type="checkbox" id="relaxed"> <span>Relaxed mode: no timer</span></label>
+    <div class="actions" style="margin-top:20px"><button class="btn btn-p btn-lg full-m" id="start-daily">Start today's shift <span aria-hidden="true">→</span></button><button class="btn btn-s btn-lg full-m" id="start-practice">Practice shift</button></div>
   </section>`;
   document.getElementById("start-daily").onclick = () => start("daily");
   document.getElementById("start-practice").onclick = () => start(String(1 + Math.floor(Math.random() * 1e6)));
@@ -38,78 +42,93 @@ const used = () => S.opened.length;
 function hud() {
   const esc_n = Object.values(S.decided).filter((x) => x === "escalate").length;
   return `<div class="hud" aria-live="polite">
-    <div class="stat"><div class="k">${S.relaxed ? "Practice pace" : "Time left"}</div><div class="n" id="clock">${clock()}</div></div>
-    <div class="stat"><div class="k">Reviews used</div><div class="n">${used()} / ${S.data.budget}</div></div>
-    <div class="stat"><div class="k">Escalated</div><div class="n">${esc_n}</div></div>
-    <div class="stat" style="display:flex;align-items:center"><button class="btn btn-s" id="end">End shift</button></div></div>`;
+    <div><span class="k">${S.relaxed ? "Pace" : "Time left"}</span><span class="n" id="clock">${clock()}</span></div>
+    <div><span class="k">Reviews</span><span class="n">${used()} / ${S.data.budget}</span></div>
+    <div><span class="k">Escalated</span><span class="n" style="color:var(--lime)">${esc_n}</span></div>
+    <button class="btn btn-s end" id="end" style="min-height:44px">End shift</button></div>`;
 }
 
 function queue() {
-  return `<div class="card" style="padding:12px"><div class="tablewrap"><table class="t queue" role="grid" aria-label="Alert queue">
-    <thead><tr><th>Rule</th><th>Sev</th><th class="hide-m">Subject</th><th class="n">Total</th><th class="n">Pays</th><th></th></tr></thead><tbody>
+  return `<div class="queue"><div class="qh label" style="margin:0"><span>${S.data.alerts.length} alerts, highest risk first</span><span>Total</span></div><ul>
     ${S.data.alerts.map((a, i) => {
-      const d = S.decided[a.id];
-      return `<tr data-i="${i}" aria-selected="${i === S.sel}" class="${S.opened.includes(a.id) ? "done" : ""}">
-        <td>${esc(a.rule)}</td><td class="sev">${a.severity}</td><td class="hide-m mono small">${esc(a.subject)}</td>
-        <td class="n">${fmt(a.total)}</td><td class="n">${a.payments}</td>
-        <td>${d ? `<span class="pill">${d === "escalate" ? "ESCALATED" : "CLEARED"}</span>` : S.opened.includes(a.id) ? '<span class="pill">OPEN</span>' : ""}</td></tr>`;
-    }).join("")}</tbody></table></div></div>`;
+      const d = S.decided[a.id], open = S.opened.includes(a.id);
+      const pill = d ? `<span class="pill">${d === "escalate" ? "ESCALATED" : "CLEARED"}</span>` : open ? '<span class="pill">OPEN</span>' : "";
+      return `<li><button class="qrow${open ? " done" : ""}" data-i="${i}" aria-current="${i === S.sel}">
+        <span style="min-width:0"><b>${esc(cap(a.rule))}${pill}</b><span class="sub">${esc(human(a.subject))} · ${a.payments} ${a.payments === 1 ? "payment" : "payments"}</span></span>
+        <span><span class="amt">${fmt(a.total)}</span><span class="sev">risk ${a.severity}</span></span></button></li>`;
+    }).join("")}</ul></div>`;
 }
 
 function detail() {
   const a = S.data.alerts[S.sel];
+  const head = (kicker) => `<div class="alert-h" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px">
+      <div style="min-width:0"><p class="eyebrow" style="color:var(--held);margin:0">${kicker}</p><h1>${esc(cap(a.rule))} · ${esc(human(a.subject))}</h1></div>
+      <div class="alert-amt"><div class="a">${fmt(a.total)}</div><div class="muted">${a.payments} ${a.payments === 1 ? "payment" : "payments"}</div></div></div>`;
   if (!S.opened.includes(a.id)) {
-    return `<div class="card"><p class="eyebrow">Alert · ${esc(a.code)}</p><h2 style="font-size:20px">${esc(a.rule)} · severity ${a.severity}</h2>
-      <p class="mono small">${esc(a.subject)} · ${a.payments} payments · ${fmt(a.total)}</p>
-      <p class="muted">Opening it uses one of your ${S.data.budget} reviews.</p>
-      <button class="btn btn-p" id="open" ${used() >= S.data.budget ? "disabled" : ""}>Open alert <kbd>Enter</kbd></button>
-      ${used() >= S.data.budget ? '<p class="hint">No reviews left. End the shift to see your score.</p>' : ""}</div>`;
+    const out = used() >= S.data.budget;
+    return `<div class="card">${head(`Alert ${esc(a.id)} · risk ${a.severity} of 10 · not opened`)}
+      <p class="summary" style="color:var(--ink-2)">${esc(human(a.explanation))}</p>
+      <button class="btn btn-p btn-lg" id="open" style="margin-top:20px" ${out ? "disabled" : ""}>Open alert · uses 1 of ${S.data.budget - used()} reviews left <kbd>Enter</kbd></button>
+      ${out ? '<p class="hint">No reviews left. End the shift to see your score.</p>' : ""}</div>`;
   }
   const d = S.detail && S.detail.alert.id === a.id ? S.detail : null;
-  if (!d) return `<div class="card"><p class="muted"><span class="spinner" aria-hidden="true"></span> Loading evidence and case note…</p></div>`;
-  const note = d.case_note;
-  const cite = (c) => `<button class="cite" data-e="${esc(c)}">${esc(c)}</button>`;
-  const line = (x) => `${esc(x.text)} ${x.cites.map(cite).join("")}`;
-  const sec = (title, items, fn) => items && items.length ? `<h4 class="note-h">${title}</h4><ul class="note">${items.map((x) => `<li>${fn(x)}</li>`).join("")}</ul>` : "";
-  const ns = note && note.sections;
+  if (!d) return `<div class="card"><p class="muted" style="display:flex;gap:10px;align-items:center;margin:0"><span class="spinner" aria-hidden="true"></span> Loading the evidence and the investigator's note…</p></div>`;
+  const note = d.case_note, ns = note && !note.error ? note.sections : null;
+  const cite = (c) => `<button class="cite" data-e="${esc(c)}" aria-label="Show evidence ${esc(c)}">${esc(c)}</button>`;
+  const line = (x, max = 99) => `${esc(human(x.text))} ${x.cites.slice(0, max).map(cite).join("")}${x.cites.length > max
+    ? `<button class="cite" data-more="1" aria-label="Show all evidence">+${x.cites.length - max} more</button>` : ""}`;
+  const sec = (title, items) => items && items.length ? `<h3 class="note-h">${title}</h3><ul class="note">${items.map((x) => `<li>${line(x)}</li>`).join("")}</ul>` : "";
   const kept = ns ? ["why", "open_questions", "actions"].reduce((n, k) => n + (ns[k] || []).length, 0) : 0;
-  const nDropped = note ? Object.values(note.dropped || {}).reduce((x, y) => x + y, 0) : 0;
-  const noteHtml = !note ? '<p class="muted">The investigator is unavailable right now; decide from the evidence pack.</p>'
-    : note.error ? '<p class="muted">The investigator could not draft a note for this alert; decide from the evidence pack.</p>'
-    : `${!kept ? `<p class="muted">Every line the investigator wrote was removed by the checker; the code-written summary and basis remain (${esc(Object.keys(note.dropped || {}).join(", ") || "no usable lines")}).</p>` : ""}
-      ${sec("Summary <span class=\"small muted\">(written by code)</span>", ns.summary, line)}
-      ${sec("Why it matters", ns.why, line)}
-      ${sec("Open questions", ns.open_questions, line)}
-      ${sec("Recommended actions", ns.actions, line)}
-      <p class="small">Investigator recommends: <strong>${esc(note.recommendation || "no recommendation")}</strong></p>
-      ${ns.reason.length ? `<p class="small"><strong>Basis</strong> <span class="muted">(written by code)</span>: ${line(ns.reason[0])}</p>` : ""}
-      ${nDropped ? `<p class="small muted">${nDropped} line${nDropped === 1 ? "" : "s"} removed by the checker: ${esc(Object.entries(note.dropped).map(([k, v]) => `${k} (${v})`).join("; "))}.</p>` : ""}`;
+  const nDropped = note && note.dropped ? Object.values(note.dropped).reduce((x, y) => x + y, 0) : 0;
+  const summary = ns && ns.summary.length ? line(ns.summary[0], 4) : esc(human(a.explanation));
+  const rec = note && !note.error ? note.recommendation : null;
   const dec = S.decided[a.id];
-  return `<div class="card"><p class="eyebrow">Alert · ${esc(a.code)}</p><h2 style="font-size:20px">${esc(a.rule)} · severity ${a.severity}</h2>
-    <h3 style="font-size:16px;margin-top:12px">Evidence pack <span class="small muted">(computed by code from the ledger)</span></h3>
-    <ol class="pack" id="pack">${d.pack.map((f) => `<li data-e="${esc(f.id)}"><span class="mono small">${esc(f.id)}</span> ${esc(f.text)}</li>`).join("")}</ol>
-    <h3 style="font-size:16px;margin-top:12px">AI investigator's case note <span class="small muted">(figures shown are from the pack, not the model)</span></h3>${noteHtml}
-    <div class="tablewrap"><table class="t stack" id="txns"><thead><tr><th>ID</th><th>Time (UTC)</th><th>Agent</th><th>Merchant</th><th class="n">Amount</th></tr></thead><tbody>
-      ${d.transactions.map((t) => `<tr data-id="${t.id}"><td class="mono small" data-label="ID">${t.id}</td><td class="mono small" data-label="Time (UTC)">${t.at.slice(5, 16).replace("T", " ")}</td><td class="mono small" data-label="Agent">${esc(t.agent)}</td>
-        <td data-label="Merchant"><span>${esc(t.merchant)} <span class="small muted">${esc(t.category)}${t.trusted ? "" : " · untrusted"}</span></span></td><td class="n" data-label="Amount">${fmt(t.amount)}</td></tr>`).join("")}</tbody></table></div>
-    <div class="actions" style="margin-top:12px">${dec ? `<p class="banner">You ${dec === "escalate" ? "escalated" : "cleared"} this alert.</p>`
-      : `<button class="btn btn-p" id="esc">Escalate <kbd>E</kbd></button><button class="btn btn-s" id="clr">Clear <kbd>C</kbd></button>`}</div></div>`;
+  const decideHtml = dec ? `<p class="banner" style="margin:0">You ${dec === "escalate" ? "escalated" : "cleared"} this alert.</p>`
+    : `<button class="btn btn-p btn-lg" id="esc">Escalate <kbd>E</kbd></button><button class="btn btn-s btn-lg" id="clr">Clear <kbd>C</kbd></button>`;
+  const noteBody = !note ? '<p class="muted" style="margin:0">The investigator is unavailable right now; decide from the evidence below.</p>'
+    : note.error ? '<p class="muted" style="margin:0">The investigator could not draft a note for this alert; decide from the evidence below.</p>'
+    : `${!kept ? `<p class="muted">Every line the investigator wrote was removed by the checker (${esc(Object.keys(note.dropped || {}).join(", ") || "no usable lines")}).</p>` : ""}
+      ${sec("Why it matters", ns.why)}${sec("Open questions", ns.open_questions)}${sec("Recommended actions", ns.actions)}
+      ${nDropped ? `<p class="hint">${nDropped} line${nDropped === 1 ? "" : "s"} removed by the checker: ${esc(Object.entries(note.dropped).map(([k, v]) => `${k} (${v})`).join("; "))}.</p>` : ""}`;
+  const packOpen = !ns;  // with no note, the evidence is the main thing to read
+  return `<div class="alert-col">
+    <article class="card">${head(`Alert ${esc(a.id)} · risk ${a.severity} of 10`)}
+      <p class="summary">${summary}</p>
+      ${rec ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:16px"><span class="rec ${esc(rec)}">Investigator recommends: ${esc(rec.replace("_", " "))}</span>
+        ${ns.reason.length ? `<details style="flex-basis:100%"><summary class="link-btn" style="display:inline-flex;align-items:center">Why? +</summary><p style="margin:4px 0 0;color:var(--ink-2)">${line(ns.reason[0], 4)}</p></details>` : ""}</div>` : ""}
+      <p class="hint">${ns ? "Summary and basis written by code from the ledger." : "Summary: the rule's explanation, computed by code."}</p>
+      <div class="decide">${decideHtml}</div>
+    </article>
+    <article class="card"><h2 style="font-size:24px;margin:0">AI investigator's note</h2>
+      <p class="hint" style="margin:4px 0 0">Written by the model, then checked line by line against the evidence. Figures come from the evidence, not the model.</p>${noteBody}</article>
+    <details class="fold" id="pack-fold"${packOpen ? " open" : ""}><summary>Evidence <span class="muted">${d.pack.length} lines computed from the ledger</span></summary><div class="body">
+      <ol class="pack" id="pack">${d.pack.map((f) => `<li data-e="${esc(f.id)}"><span class="mono">${esc(f.id)}</span><span>${esc(human(f.text))}</span></li>`).join("")}</ol></div></details>
+    <details class="fold" id="tx-fold"><summary>Payments <span class="muted">${d.transactions.length === a.payments ? `all ${a.payments} shown` : `${d.transactions.length} of ${a.payments} shown`}</span></summary><div class="body">
+      <div class="tablewrap"><table class="t stack" id="txns"><thead><tr><th>Time (UTC)</th><th>Payment</th><th>Agent</th><th>Merchant</th><th class="n">Amount</th></tr></thead><tbody>
+      ${d.transactions.map((t) => `<tr data-id="${t.id}"><td class="mono" data-label="Time (UTC)">${t.at.slice(5, 16).replace("T", " ")}</td><td class="mono" data-label="Payment">${t.id}</td><td data-label="Agent">${esc(human(t.agent))}</td>
+        <td data-label="Merchant"><span>${esc(t.merchant)} <span class="muted">· ${esc(t.category)}${t.trusted ? "" : " · untrusted"}</span></span></td><td class="n" data-label="Amount">${fmt(t.amount)}</td></tr>`).join("")}</tbody></table></div></div></details>
+  </div>`;
 }
 
 function render() {
   if (S.over) return;
   main.innerHTML = hud() + `<div class="layout"><section aria-label="Queue">${queue()}</section><section id="detail" aria-label="Alert">${detail()}</section></div>`;
-  main.querySelectorAll("tr[data-i]").forEach((tr) => tr.onclick = () => { S.sel = +tr.dataset.i; render(); });
+  main.querySelectorAll("button[data-i]").forEach((b) => b.onclick = () => { S.sel = +b.dataset.i; render(); });
   document.getElementById("open")?.addEventListener("click", openSel);
   document.getElementById("esc")?.addEventListener("click", () => decide("escalate"));
   document.getElementById("clr")?.addEventListener("click", () => decide("clear"));
   document.getElementById("end").onclick = finish;
-  main.querySelectorAll(".cite").forEach((b) => b.onclick = () => {
+  main.querySelectorAll(".cite[data-more]").forEach((b) => b.onclick = () => {
+    const f = document.getElementById("pack-fold"); f?.setAttribute("open", ""); f?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  });
+  main.querySelectorAll(".cite[data-e]").forEach((b) => b.onclick = () => {
     const f = (S.detail?.pack || []).find((x) => x.id === b.dataset.e);
     const ids = new Set(f ? f.txns : []);
+    document.getElementById("pack-fold")?.setAttribute("open", "");
+    if (ids.size) document.getElementById("tx-fold")?.setAttribute("open", "");
     main.querySelectorAll("#pack li").forEach((li) => li.classList.toggle("hl", li.dataset.e === b.dataset.e));
     main.querySelectorAll("#txns tr").forEach((r) => r.classList.toggle("hl", ids.has(r.dataset.id)));
-    main.querySelector(`#pack li[data-e="${b.dataset.e}"]`)?.scrollIntoView({ block: "nearest" });
+    main.querySelector(`#pack li[data-e="${b.dataset.e}"]`)?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   });
 }
 
@@ -131,10 +150,10 @@ async function finish() {
   const row = (label, s) => `<tr><td data-label="">${label}</td><td class="n" data-label="Laundering caught">${fmt(s.caught_micros)}</td><td class="n" data-label="False alarms">${s.false_alarms}</td><td class="n" data-label="Money recovered">${fmt(s.recovered_micros)}</td><td class="n" data-label="Score"><strong>${fmt(s.score_micros)}</strong></td></tr>`;
   const yours = S.opened.map((id) => { const t = r.truth[id], a = byId[id], d = S.decided[id] || "opened, not decided (counts as cleared)";
     const right = (t.laundering && d === "escalate") || (!t.laundering && d !== "escalate");
-    return `<tr><td data-label="Alert">${esc(a.rule)}</td><td data-label="You">${d}</td><td data-label="Truth">${t.laundering ? `laundering (${esc(t.patterns.join(", "))})` : "benign"}</td><td data-label="Right?">${right ? "✓ right" : "✗ wrong"}</td></tr>`; }).join("");
-  main.innerHTML = `<section class="card" style="margin:24px 0">
+    return `<tr><td data-label="Alert">${esc(cap(a.rule))} · ${esc(human(a.subject))}</td><td data-label="You">${d}</td><td data-label="Truth">${t.laundering ? `laundering (${esc(t.patterns.join(", "))})` : "benign"}</td><td data-label="Right?">${right ? "✓ right" : "✗ wrong"}</td></tr>`; }).join("");
+  main.innerHTML = `<section style="padding:56px 0 24px">
     <p class="eyebrow">End of shift · seed ${esc(String(r.truth ? S.data.seed : ""))}</p>
-    <h1>You caught ${fmt(r.you.caught_micros)} of laundering.</h1>
+    <h1 style="font-size:72px">You caught <span style="color:var(--lime)">${fmt(r.you.caught_micros)}</span> of laundering.</h1>
     <div class="tablewrap"><table class="t stack"><thead><tr><th>With ${S.data.budget} reviews</th><th class="n">Laundering caught</th><th class="n">False alarms</th><th class="n">Money recovered</th><th class="n">Score</th></tr></thead>
       <tbody>${row("You", r.you)}${row("SafeSpend's ranked queue (severity, then amount)", r.engine_ranked)}${row("Best possible picks", r.best)}</tbody></table></div>
     <p class="hint">${esc(r.penalty_note)} Money recovered = later laundering payments by the same agents, stopped because escalation holds the agent.</p>

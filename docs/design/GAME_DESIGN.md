@@ -1,5 +1,7 @@
 # SafeSpend: game design v2 (replaces the dashboard-style design)
 
+> **Visual design superseded (2026-12-04):** the site now uses the "Night ledger" design: dark only, warm near-black ground, bone text, one acid-lime accent (also "approved"), amber for held, coral for blocked; Inter Tight headlines and JetBrains Mono figures and labels; sharp corners and hairline rules. Layout principles: one job per screen, one main action, the result first and details on request. Tokens live in `web/public/assets/app.css`. The colour and type sections below describe the earlier ledger-paper look; the positioning, levels and game rules still apply.
+
 ## Positioning
 Stripe, Visa, Mastercard, Coinbase and Google are building the rails that let AI agents pay (Stripe/Tempo Machine Payments Protocol, Visa Intelligent Commerce and Trusted Agent Protocol, Mastercard Agent Pay, Coinbase x402, Google AP2). Every company using those rails still needs the controls: what an agent is allowed to pay for, and how abuse gets caught. SafeSpend is that controls layer. The game makes it tangible.
 

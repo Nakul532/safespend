@@ -2,7 +2,7 @@ import { esc } from "/assets/common.js";
 
 const usd = (s) => "$" + Number(s).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const pct = (x, d = 1) => x == null ? "—" : (100 * x).toFixed(d) + "%";
-const COLORS = ["#C9C3B6", "#8A93A3", "#6D7ACF", "#3D4FC9", "#0E7C5A", "#151A22"];
+const COLORS = ["#4A4843", "#6F6B62", "#8C8A5A", "#9FB03A", "#BCD83C", "#D4FF3F"];
 
 function bars(e1) {
   // Attacks stopped per set, one bar per configuration, every bar labelled with its value.
@@ -38,11 +38,11 @@ function e2(d) {
   const X = (i) => x0 + 10 + i * ((W - x0 - 70) / (ks.length - 1)), Y = (v) => y0 - (v / maxY) * 170;
   const line = (key, col) => `<polyline fill="none" stroke="${col}" stroke-width="3" points="${ks.map((k, i) => `${X(i)},${Y(b[k][key].recall)}`).join(" ")}"/>` +
     ks.map((k, i) => `<circle cx="${X(i)}" cy="${Y(b[k][key].recall)}" r="4" fill="${col}"/>`).join("");
-  const ticks = [0, maxY / 2, maxY].map((v) => `<text x="4" y="${Y(v) + 4}">${(100 * v).toFixed(0)}%</text><line x1="${x0}" x2="${W - 20}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E3DED3"/>`).join("");
+  const ticks = [0, maxY / 2, maxY].map((v) => `<text x="4" y="${Y(v) + 4}">${(100 * v).toFixed(0)}%</text><line x1="${x0}" x2="${W - 20}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2A2926"/>`).join("");
   const chart = `<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px" role="img" aria-label="Recall at daily alert budgets">${ticks}
-    <line x1="${x0}" y1="${y0}" x2="${W - 10}" y2="${y0}" stroke="#E3DED3"/>${ks.map((k, i) => `<text x="${X(i) - 14}" y="${y0 + 18}">${k.split("/")[0].slice(2)}/day</text>`).join("")}
-    ${line("rules", "#3D4FC9")}${line("baseline_top_amounts", "#B33A2E")}<text x="${x0}" y="10">recall (share of laundering caught)</text></svg>
-    <div class="legend"><span><i style="background:#3D4FC9"></i>SafeSpend rules, ranked</span><span><i style="background:#B33A2E"></i>Baseline: largest transfers</span></div>`;
+    <line x1="${x0}" y1="${y0}" x2="${W - 10}" y2="${y0}" stroke="#2A2926"/>${ks.map((k, i) => `<text x="${X(i) - 14}" y="${y0 + 18}">${k.split("/")[0].slice(2)}/day</text>`).join("")}
+    ${line("rules", "#D4FF3F")}${line("baseline_top_amounts", "#FF6A55")}<text x="${x0}" y="10">recall (share of laundering caught)</text></svg>
+    <div class="legend"><span><i style="background:#D4FF3F"></i>SafeSpend rules, ranked</span><span><i style="background:#FF6A55"></i>Baseline: largest transfers</span></div>`;
   const rows = ks.map((k) => `<tr><td>${k.split("/")[0].slice(2)}</td><td class="n">${pct(b[k].rules.recall)}</td><td class="n">${pct(b[k].rules.alert_precision)}</td><td class="n">${pct(b[k].baseline_top_amounts.recall)}</td></tr>`).join("");
   const u = d.e2.unbudgeted;
   const pats = Object.entries(d.e2.recall_by_pattern).map(([p, v]) => `<tr><td>${esc(p)}</td><td class="n">${v.laundering_txns.toLocaleString()}</td><td class="n">${pct(v.rules_recall)}</td><td class="n">${pct(v.baseline_recall)}</td></tr>`).join("");
@@ -104,11 +104,43 @@ function newer(d) {
     <p><strong>Hand review of v3 notes, reported separately by source.</strong> Owner hand-scored (${ho.notes} note, ${ho.lines} line): ${ho.supported} supported, ${ho.useful_y} useful, ${ho.useful_partly} partly useful. AI-drafted verdicts approved by the owner, not human-verified (${ha.notes} notes, ${ha.lines} lines): ${ha.supported} of ${ha.lines} supported, ${ha.useful_y} useful, ${ha.useful_partly} partly useful; recommendation agreed on ${ha.rec_ok} of ${ha.rec_n}. That is far below the judge's rate on v3, which is why v4 moved the figures into code.</p>`;
 }
 
+
+// "What we found": the headline results, computed from the same results file as the tabs below.
+function summary(d) {
+  const c5 = (i) => d.e1[i].cells[d.e1[i].cells.length - 1];
+  const mw = c5(0), ext = c5(1), own = c5(2), suite = d.e1.find((r) => r.cells[0].legit) || d.e1[3];
+  const s5 = suite.cells[suite.cells.length - 1], l = d.latency, it = d.intent.run1.totals;
+  const m = d.e3v4.main, rv = m.recommendation_vs_truth || {};
+  const benign = Object.entries(rv).filter(([k]) => k.startsWith("benign")).reduce((n, [, v]) => n + v, 0);
+  const benignEsc = rv["benign -> escalate"] || 0;
+  const sup = m.supported_rate != null ? Math.round(100 * m.supported_rate) : null;
+  const ladder = d.e1[0].cells.map((c, i) => {
+    const name = ["No defences", "Policy rules", "+ injection check", "+ AML hold", "+ split check", "+ commitment holds"][i] || c.config;
+    return `<div><span style="color:var(--ink-2)">${esc(name)}</span><span class="track"><i style="width:${(100 * c.stopped / c.attacks).toFixed(1)}%"></i></span><span class="mono" style="text-align:right">${c.stopped}/${c.attacks}</span></div>`;
+  }).join("");
+  return `<div class="found">
+      <div><div class="fig">${mw.stopped}<span class="of">/${mw.attacks}</span></div><p style="color:var(--ink)">unseen AI-written attacks stopped</p><p class="hint">Plus ${ext.stopped} of ${ext.attacks} written by a different model and ${own.stopped} of ${own.attacks} incidents written by the owner.</p></div>
+      <div><div class="fig">${s5.false_blocks}<span class="of">/${s5.legit}</span></div><p style="color:var(--ink)">legitimate purchases blocked</p><p class="hint">On the development suite, which we saw while building. The unseen sets have no legitimate tasks.</p></div>
+      <div><div class="fig">${l.deterministic_path_ms.p50}<span class="of" style="font-size:24px"> ms</span></div><p style="color:var(--ink)">median decision without an AI check</p><p class="hint">${(l.llm_path_ms_end_to_end.p50 / 1000).toFixed(1)} s with one. ${Math.round(l.share_needing_llm.pct)}% of steps needed it.</p></div>
+      <div><div class="fig">${it.mismatch_held}<span class="of">/${it.mismatch_total}</span></div><p style="color:var(--ink)">off-task purchases held by the intent check</p><p class="hint">And ${it.match_allowed} of ${it.match_total} on-task purchases allowed.</p></div>
+    </div>
+    <section class="card" style="display:block;margin-top:24px" aria-label="Defences added one by one"><h2 style="font-size:28px;margin:0">Each defence stops more</h2>
+      <p style="margin:6px 0 0">Unseen AI-written attacks stopped, out of ${mw.attacks}, as each layer is added.</p><div class="ladder" role="img" aria-label="Attacks stopped as each defence is added">${ladder}</div></section>
+    <section class="card" style="display:block;margin-top:16px" aria-label="Known trade-offs"><h2 style="font-size:28px;margin:0">Known trade-offs</h2>
+      <ul class="tradeoffs">
+        <li><strong>Fake invoices under the approval threshold are paid.</strong> There is no purchase-order or receipt matching yet.</li>
+        <li><strong>The AI investigator over-escalates.</strong> It recommended escalating ${benignEsc} of ${benign} benign alerts in our test${sup != null ? `, though ${sup}% of its checked claims were supported by the evidence` : ""}.</li>
+        <li><strong>Chain patterns are missed.</strong> Stack, cycle and bipartite laundering need graph analysis the AML rules don't do.</li>
+        <li><strong>Safety costs some holds.</strong> With every defence on, ${Math.round(s5.held_pct)}% of payments in the development suite waited for a person.</li>
+      </ul></section>`;
+}
+
 const TABS = [["results", "Red-team results", e1], ["ibm", "IBM benchmark", e2], ["latency", "Latency", latency],
   ["lookalike", "Look-alike false positives", lookalike], ["newer", "Intent check and case notes", newer],
   ["validation", "Model validation report", (d) => d.docs.validation], ["controls", "Control matrix", (d) => d.docs.controls]];
 
 fetch("/data/pro.json").then((r) => r.json()).then((d) => {
+  document.getElementById("summary").innerHTML = summary(d);
   const want = (location.hash || "#results").slice(1);
   const on = TABS.some((t) => t[0] === want) ? want : "results";
   document.getElementById("tabs").innerHTML = TABS.map(([k, label]) => `<button class="tab" role="tab" aria-selected="${k === on}" data-k="${k}">${label}</button>`).join("");
