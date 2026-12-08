@@ -116,7 +116,7 @@ def table(s: dict, meta: dict) -> str:
         if t == "clean":
             continue
         n = v.get("invoices", v.get("groups"))
-        unit = " groups" if "groups" in v else ""
+        unit = (" group" if n == 1 else " groups") if "groups" in v else ""
         lines.append(f"| {t.replace('_', ' ')} | {n}{unit} | {v['caught']} | {v['rate']:.0%} | {v['held']} | {v['rejected']} | "
                      f"{', '.join(f'{k} ({c})' for k, c in v['codes'].items()) or '-'} |")
     o, fh = s["overall_fraud_caught"], s["false_holds"]

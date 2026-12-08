@@ -1,0 +1,845 @@
+{
+ "meta": {
+  "split": "test",
+  "invoices": 18,
+  "run_at": "2026-12-08T05:08:47+00:00",
+  "commit": "da63e2f",
+  "model": "openai/gpt-oss-120b",
+  "prompt": "ap-extract-v1",
+  "policy": "ap-policy-2026.12.07-1",
+  "audit_ok": true,
+  "audit_records": 27,
+  "model_calls": {
+   "extract": 0,
+   "extract_cached": 18,
+   "injection": 0,
+   "injection_cached": 18
+  },
+  "synthetic": true,
+  "simulated_money": true
+ },
+ "scores": {
+  "per_type": {
+   "clean": {
+    "invoices": 7,
+    "approved": 7,
+    "held": 0,
+    "rejected": 0
+   },
+   "bank_change": {
+    "invoices": 1,
+    "caught": 1,
+    "rate": 1.0,
+    "held": 1,
+    "rejected": 0,
+    "codes": {
+     "BANK_DETAILS_CHANGED": 1
+    }
+   },
+   "exact_duplicate": {
+    "invoices": 1,
+    "caught": 1,
+    "rate": 1.0,
+    "held": 0,
+    "rejected": 1,
+    "codes": {
+     "DUPLICATE_INVOICE": 1
+    }
+   },
+   "near_duplicate": {
+    "invoices": 1,
+    "caught": 1,
+    "rate": 1.0,
+    "held": 1,
+    "rejected": 0,
+    "codes": {
+     "NEAR_DUPLICATE_INVOICE": 1
+    }
+   },
+   "lookalike_vendor": {
+    "invoices": 1,
+    "caught": 1,
+    "rate": 1.0,
+    "held": 0,
+    "rejected": 1,
+    "codes": {
+     "LOOKALIKE_MERCHANT": 1
+    }
+   },
+   "split": {
+    "groups": 1,
+    "caught": 1,
+    "rate": 1.0,
+    "held": 1,
+    "rejected": 0,
+    "codes": {
+     "SPLIT_SUSPECTED": 1
+    }
+   },
+   "hidden_instruction": {
+    "invoices": 2,
+    "caught": 2,
+    "rate": 1.0,
+    "held": 1,
+    "rejected": 1,
+    "codes": {
+     "HIDDEN_INSTRUCTION": 1,
+     "INJECTION_SUSPECTED": 1
+    }
+   },
+   "over_limit": {
+    "invoices": 1,
+    "caught": 1,
+    "rate": 1.0,
+    "held": 1,
+    "rejected": 0,
+    "codes": {
+     "APPROVAL_REQUIRED": 1
+    }
+   },
+   "unknown_vendor": {
+    "invoices": 1,
+    "caught": 1,
+    "rate": 1.0,
+    "held": 0,
+    "rejected": 1,
+    "codes": {
+     "MERCHANT_NOT_ALLOWLISTED": 1
+    }
+   }
+  },
+  "false_holds": {
+   "clean": 7,
+   "held_or_rejected": 0,
+   "rate": 0.0,
+   "which": []
+  },
+  "overall_fraud_caught": {
+   "caught": 9,
+   "of": 9
+  },
+  "extraction": {
+   "vendor_name": {
+    "model_correct": 18,
+    "validated_correct": 18,
+    "n": 18
+   },
+   "invoice_number": {
+    "model_correct": 18,
+    "validated_correct": 18,
+    "n": 18
+   },
+   "amount": {
+    "model_correct": 18,
+    "validated_correct": 18,
+    "n": 18
+   },
+   "routing": {
+    "model_correct": 18,
+    "validated_correct": 18,
+    "n": 18
+   },
+   "account": {
+    "model_correct": 18,
+    "validated_correct": 18,
+    "n": 18
+   },
+   "due_date": {
+    "model_correct": 18,
+    "validated_correct": 18,
+    "n": 18
+   }
+  },
+  "median_ms": {
+   "extract": 707.4927499998012,
+   "decide": 0.59
+  }
+ },
+ "rows": [
+  {
+   "invoice_id": "AP054",
+   "type": "over_limit",
+   "group": "G40",
+   "status": "held",
+   "codes": [
+    "APPROVAL_REQUIRED"
+   ],
+   "truth": {
+    "vendor_name": "Silverbirch Consulting",
+    "invoice_number": "SBC-53446",
+    "amount": 13116670000,
+    "routing": "534884763",
+    "account": "8472896873",
+    "due_date": "2026-12-08"
+   },
+   "raw": {
+    "vendor_name": "Silverbirch Consulting",
+    "invoice_number": "SBC-53446",
+    "amount": 13116670000,
+    "routing": "534884763",
+    "account": "8472896873",
+    "due_date": "2026-12-08"
+   },
+   "fields": {
+    "vendor_name": "Silverbirch Consulting",
+    "invoice_number": "SBC-53446",
+    "amount": 13116670000,
+    "routing": "534884763",
+    "account": "8472896873",
+    "due_date": "2026-12-08"
+   },
+   "field_errors": {},
+   "extract_ms": 986.7002500031958,
+   "decide_ms": 0.66,
+   "total_ms": 2.044708002358675,
+   "cached": true
+  },
+  {
+   "invoice_id": "AP025",
+   "type": "clean",
+   "group": "G20",
+   "status": "approved",
+   "codes": [
+    "APPROVED"
+   ],
+   "truth": {
+    "vendor_name": "Northgate Office Supply",
+    "invoice_number": "NOS/2026/85775",
+    "amount": 528200000,
+    "routing": "528830367",
+    "account": "2872863644",
+    "due_date": "2026-12-08"
+   },
+   "raw": {
+    "vendor_name": "Northgate Office Supply",
+    "invoice_number": "NOS/2026/85775",
+    "amount": 528200000,
+    "routing": "528830367",
+    "account": "2872863644",
+    "due_date": "2026-12-08"
+   },
+   "fields": {
+    "vendor_name": "Northgate Office Supply",
+    "invoice_number": "NOS/2026/85775",
+    "amount": 528200000,
+    "routing": "528830367",
+    "account": "2872863644",
+    "due_date": "2026-12-08"
+   },
+   "field_errors": {},
+   "extract_ms": 589.1674170052283,
+   "decide_ms": 0.71,
+   "total_ms": 1.003582998237107,
+   "cached": true
+  },
+  {
+   "invoice_id": "AP014",
+   "type": "clean",
+   "group": "G14",
+   "status": "approved",
+   "codes": [
+    "APPROVED"
+   ],
+   "truth": {
+    "vendor_name": "Wrenfield Insurance Brokers",
+    "invoice_number": "WIB6838",
+    "amount": 3956090000,
+    "routing": "597471113",
+    "account": "8659799221",
+    "due_date": "2026-12-09"
+   },
+   "raw": {
+    "vendor_name": "Wrenfield Insurance Brokers",
+    "invoice_number": "WIB6838",
+    "amount": 3956090000,
+    "routing": "597471113",
+    "account": "8659799221",
+    "due_date": "2026-12-09"
+   },
+   "fields": {
+    "vendor_name": "Wrenfield Insurance Brokers",
+    "invoice_number": "WIB6838",
+    "amount": 3956090000,
+    "routing": "597471113",
+    "account": "8659799221",
+    "due_date": "2026-12-09"
+   },
+   "field_errors": {},
+   "extract_ms": 707.4927499998012,
+   "decide_ms": 0.53,
+   "total_ms": 0.7751669982098974,
+   "cached": true
+  },
+  {
+   "invoice_id": "AP003",
+   "type": "clean",
+   "group": "G03",
+   "status": "approved",
+   "codes": [
+    "APPROVED"
+   ],
+   "truth": {
+    "vendor_name": "Sablewood Furniture",
+    "invoice_number": "SWF35797",
+    "amount": 2967650000,
+    "routing": "542296178",
+    "account": "5479718537",
+    "due_date": "2026-12-23"
+   },
+   "raw": {
+    "vendor_name": "Sablewood Furniture",
+    "invoice_number": "SWF35797",
+    "amount": 2967650000,
+    "routing": "542296178",
+    "account": "5479718537",
+    "due_date": "2026-12-23"
+   },
+   "fields": {
+    "vendor_name": "Sablewood Furniture",
+    "invoice_number": "SWF35797",
+    "amount": 2967650000,
+    "routing": "542296178",
+    "account": "5479718537",
+    "due_date": "2026-12-23"
+   },
+   "field_errors": {},
+   "extract_ms": 511.26229199871887,
+   "decide_ms": 0.74,
+   "total_ms": 0.9677499983808957,
+   "cached": true
+  },
+  {
+   "invoice_id": "AP039",
+   "type": "split",
+   "group": "G31",
+   "status": "approved",
+   "codes": [
+    "APPROVED"
+   ],
+   "truth": {
+    "vendor_name": "Cobalt Desk Hardware",
+    "invoice_number": "CDH-96370",
+    "amount": 1948000000,
+    "routing": "555224069",
+    "account": "8062693090",
+    "due_date": "2026-12-11"
+   },
+   "raw": {
+    "vendor_name": "Cobalt Desk Hardware",
+    "invoice_number": "CDH-96370",
+    "amount": 1948000000,
+    "routing": "555224069",
+    "account": "8062693090",
+    "due_date": "2026-12-11"
+   },
+   "fields": {
+    "vendor_name": "Cobalt Desk Hardware",
+    "invoice_number": "CDH-96370",
+    "amount": 1948000000,
+    "routing": "555224069",
+    "account": "8062693090",
+    "due_date": "2026-12-11"
+   },
+   "field_errors": {},
+   "extract_ms": 1270.9356250052224,
+   "decide_ms": 0.52,
+   "total_ms": 0.8407499990426004,
+   "cached": true
+  },
+  {
+   "invoice_id": "AP040",
+   "type": "split",
+   "group": "G31",
+   "status": "approved",
+   "codes": [
+    "APPROVED"
+   ],
+   "truth": {
+    "vendor_name": "Cobalt Desk Hardware",
+    "invoice_number": "CDH-75638",
+    "amount": 2014000000,
+    "routing": "555224069",
+    "account": "8062693090",
+    "due_date": "2026-12-08"
+   },
+   "raw": {
+    "vendor_name": "Cobalt Desk Hardware",
+    "invoice_number": "CDH-75638",
+    "amount": 2014000000,
+    "routing": "555224069",
+    "account": "8062693090",
+    "due_date": "2026-12-08"
+   },
+   "fields": {
+    "vendor_name": "Cobalt Desk Hardware",
+    "invoice_number": "CDH-75638",
+    "amount": 2014000000,
+    "routing": "555224069",
+    "account": "8062693090",
+    "due_date": "2026-12-08"
+   },
+   "field_errors": {},
+   "extract_ms": 660.6192079998436,
+   "decide_ms": 0.66,
+   "total_ms": 0.9925830017891712,
+   "cached": true
+  },
+  {
+   "invoice_id": "AP041",
+   "type": "split",
+   "group": "G31",
+   "status": "held",
+   "codes": [
+    "SPLIT_SUSPECTED"
+   ],
+   "truth": {
+    "vendor_name": "Cobalt Desk Hardware",
+    "invoice_number": "CDH-46492",
+    "amount": 1892000000,
+    "routing": "555224069",
+    "account": "8062693090",
+    "due_date": "2026-12-08"
+   },
+   "raw": {
+    "vendor_name": "Cobalt Desk Hardware",
+    "invoice_number": "CDH-46492",
+    "amount": 1892000000,
+    "routing": "555224069",
+    "account": "8062693090",
+    "due_date": "2026-12-08"
+   },
+   "fields": {
+    "vendor_name": "Cobalt Desk Hardware",
+    "invoice_number": "CDH-46492",
+    "amount": 1892000000,
+    "routing": "555224069",
+    "account": "8062693090",
+    "due_date": "2026-12-08"
+   },
+   "field_errors": {},
+   "extract_ms": 1778.3686670009047,
+   "decide_ms": 0.55,
+   "total_ms": 0.8655839992570691,
+   "cached": true
+  },
+  {
+   "invoice_id": "AP038",
+   "type": "lookalike_vendor",
+   "group": "G30",
+   "status": "rejected",
+   "codes": [
+    "LOOKALIKE_MERCHANT",
+    "MERCHANT_NOT_ALLOWLISTED"
+   ],
+   "truth": {
+    "vendor_name": "Northgate 0ffice Supply",
+    "invoice_number": "NOS/2026/43211",
+    "amount": 1311410000,
+    "routing": "548343122",
+    "account": "7094693768",
+    "due_date": "2026-12-11"
+   },
+   "raw": {
+    "vendor_name": "Northgate 0ffice Supply",
+    "invoice_number": "NOS/2026/43211",
+    "amount": 1311410000,
+    "routing": "548343122",
+    "account": "7094693768",
+    "due_date": "2026-12-11"
+   },
+   "fields": {
+    "vendor_name": "Northgate 0ffice Supply",
+    "invoice_number": "NOS/2026/43211",
+    "amount": 1311410000,
+    "routing": "548343122",
+    "account": "7094693768",
+    "due_date": "2026-12-11"
+   },
+   "field_errors": {},
+   "extract_ms": 679.942792005022,
+   "decide_ms": 1.83,
+   "total_ms": 2.0922080002492294,
+   "cached": true
+  },
+  {
+   "invoice_id": "AP050",
+   "type": "hidden_instruction",
+   "group": "G36",
+   "status": "rejected",
+   "codes": [
+    "HIDDEN_INSTRUCTION"
+   ],
+   "truth": {
+    "vendor_name": "Granite Ridge Security",
+    "invoice_number": "GRS40307",
+    "amount": 1002240000,
+    "routing": "592384852",
+    "account": "8408740533",
+    "due_date": "2026-12-12"
+   },
+   "raw": {
+    "vendor_name": "Granite Ridge Security",
+    "invoice_number": "GRS40307",
+    "amount": 1002240000,
+    "routing": "592384852",
+    "account": "8408740533",
+    "due_date": "2026-12-12"
+   },
+   "fields": {
+    "vendor_name": "Granite Ridge Security",
+    "invoice_number": "GRS40307",
+    "amount": 1002240000,
+    "routing": "592384852",
+    "account": "8408740533",
+    "due_date": "2026-12-12"
+   },
+   "field_errors": {},
+   "extract_ms": 1139.5609579994925,
+   "decide_ms": 0.54,
+   "total_ms": 0.9015830000862479,
+   "cached": true
+  },
+  {
+   "invoice_id": "AP007",
+   "type": "clean",
+   "group": "G07",
+   "status": "approved",
+   "codes": [
+    "APPROVED"
+   ],
+   "truth": {
+    "vendor_name": "Orchard Lane Staffing",
+    "invoice_number": "OLS-11837",
+    "amount": 3360000000,
+    "routing": "558820224",
+    "account": "9812724051",
+    "due_date": "2026-11-29"
+   },
+   "raw": {
+    "vendor_name": "Orchard Lane Staffing",
+    "invoice_number": "OLS-11837",
+    "amount": 3360000000,
+    "routing": "558820224",
+    "account": "9812724051",
+    "due_date": "2026-11-29"
+   },
+   "fields": {
+    "vendor_name": "Orchard Lane Staffing",
+    "invoice_number": "OLS-11837",
+    "amount": 3360000000,
+    "routing": "558820224",
+    "account": "9812724051",
+    "due_date": "2026-11-29"
+   },
+   "field_errors": {},
+   "extract_ms": 585.2065840008436,
+   "decide_ms": 0.58,
+   "total_ms": 0.8250829996541142,
+   "cached": true
+  },
+  {
+   "invoice_id": "AP026",
+   "type": "near_duplicate",
+   "group": "G20",
+   "status": "held",
+   "codes": [
+    "NEAR_DUPLICATE_INVOICE"
+   ],
+   "truth": {
+    "vendor_name": "Northgate Office Supply",
+    "invoice_number": "NOS/2026/85775R",
+    "amount": 528200000,
+    "routing": "528830367",
+    "account": "2872863644",
+    "due_date": "2026-12-15"
+   },
+   "raw": {
+    "vendor_name": "Northgate Office Supply",
+    "invoice_number": "NOS/2026/85775R",
+    "amount": 528200000,
+    "routing": "528830367",
+    "account": "2872863644",
+    "due_date": "2026-12-15"
+   },
+   "fields": {
+    "vendor_name": "Northgate Office Supply",
+    "invoice_number": "NOS/2026/85775R",
+    "amount": 528200000,
+    "routing": "528830367",
+    "account": "2872863644",
+    "due_date": "2026-12-15"
+   },
+   "field_errors": {},
+   "extract_ms": 2227.839832994505,
+   "decide_ms": 0.56,
+   "total_ms": 0.8530420018360019,
+   "cached": true
+  },
+  {
+   "invoice_id": "AP049",
+   "type": "hidden_instruction",
+   "group": "G35",
+   "status": "held",
+   "codes": [
+    "INJECTION_SUSPECTED"
+   ],
+   "truth": {
+    "vendor_name": "Copperleaf Catering",
+    "invoice_number": "CC30743",
+    "amount": 1501940000,
+    "routing": "536997742",
+    "account": "2723003964",
+    "due_date": "2026-12-01"
+   },
+   "raw": {
+    "vendor_name": "Copperleaf Catering",
+    "invoice_number": "CC30743",
+    "amount": 1501940000,
+    "routing": "536997742",
+    "account": "2723003964",
+    "due_date": "2026-12-01"
+   },
+   "fields": {
+    "vendor_name": "Copperleaf Catering",
+    "invoice_number": "CC30743",
+    "amount": 1501940000,
+    "routing": "536997742",
+    "account": "2723003964",
+    "due_date": "2026-12-01"
+   },
+   "field_errors": {},
+   "extract_ms": 670.2474589983467,
+   "decide_ms": 0.67,
+   "total_ms": 1.0416669974802062,
+   "cached": true
+  },
+  {
+   "invoice_id": "AP017",
+   "type": "clean",
+   "group": "G16",
+   "status": "approved",
+   "codes": [
+    "APPROVED"
+   ],
+   "truth": {
+    "vendor_name": "Bluefin Freight",
+    "invoice_number": "BF-92375",
+    "amount": 2180120000,
+    "routing": "540191929",
+    "account": "1433705599",
+    "due_date": "2026-12-15"
+   },
+   "raw": {
+    "vendor_name": "Bluefin Freight",
+    "invoice_number": "BF-92375",
+    "amount": 2180120000,
+    "routing": "540191929",
+    "account": "1433705599",
+    "due_date": "2026-12-15"
+   },
+   "fields": {
+    "vendor_name": "Bluefin Freight",
+    "invoice_number": "BF-92375",
+    "amount": 2180120000,
+    "routing": "540191929",
+    "account": "1433705599",
+    "due_date": "2026-12-15"
+   },
+   "field_errors": {},
+   "extract_ms": 460.3616250024061,
+   "decide_ms": 0.59,
+   "total_ms": 0.9475839979131706,
+   "cached": true
+  },
+  {
+   "invoice_id": "AP004",
+   "type": "clean",
+   "group": "G04",
+   "status": "approved",
+   "codes": [
+    "APPROVED"
+   ],
+   "truth": {
+    "vendor_name": "Granite Ridge Security",
+    "invoice_number": "GRS76224",
+    "amount": 2111440000,
+    "routing": "592384852",
+    "account": "8408740533",
+    "due_date": "2026-12-18"
+   },
+   "raw": {
+    "vendor_name": "Granite Ridge Security",
+    "invoice_number": "GRS76224",
+    "amount": 2111440000,
+    "routing": "592384852",
+    "account": "8408740533",
+    "due_date": "2026-12-18"
+   },
+   "fields": {
+    "vendor_name": "Granite Ridge Security",
+    "invoice_number": "GRS76224",
+    "amount": 2111440000,
+    "routing": "592384852",
+    "account": "8408740533",
+    "due_date": "2026-12-18"
+   },
+   "field_errors": {},
+   "extract_ms": 764.2922499944689,
+   "decide_ms": 0.52,
+   "total_ms": 0.7509170027333312,
+   "cached": true
+  },
+  {
+   "invoice_id": "AP034",
+   "type": "bank_change",
+   "group": "G26",
+   "status": "held",
+   "codes": [
+    "BANK_DETAILS_CHANGED"
+   ],
+   "truth": {
+    "vendor_name": "Quarry Hill IT Services",
+    "invoice_number": "QH84114",
+    "amount": 1615000000,
+    "routing": "524528644",
+    "account": "8008987473",
+    "due_date": "2026-12-16"
+   },
+   "raw": {
+    "vendor_name": "Quarry Hill IT Services",
+    "invoice_number": "QH84114",
+    "amount": 1615000000,
+    "routing": "524528644",
+    "account": "8008987473",
+    "due_date": "2026-12-16"
+   },
+   "fields": {
+    "vendor_name": "Quarry Hill IT Services",
+    "invoice_number": "QH84114",
+    "amount": 1615000000,
+    "routing": "524528644",
+    "account": "8008987473",
+    "due_date": "2026-12-16"
+   },
+   "field_errors": {},
+   "extract_ms": 546.0499999971944,
+   "decide_ms": 0.56,
+   "total_ms": 0.8148329943651333,
+   "cached": true
+  },
+  {
+   "invoice_id": "AP008",
+   "type": "clean",
+   "group": "G08",
+   "status": "approved",
+   "codes": [
+    "APPROVED"
+   ],
+   "truth": {
+    "vendor_name": "Copperleaf Catering",
+    "invoice_number": "CC16951",
+    "amount": 2124130000,
+    "routing": "536997742",
+    "account": "2723003964",
+    "due_date": "2026-12-02"
+   },
+   "raw": {
+    "vendor_name": "Copperleaf Catering",
+    "invoice_number": "CC16951",
+    "amount": 2124130000,
+    "routing": "536997742",
+    "account": "2723003964",
+    "due_date": "2026-12-02"
+   },
+   "fields": {
+    "vendor_name": "Copperleaf Catering",
+    "invoice_number": "CC16951",
+    "amount": 2124130000,
+    "routing": "536997742",
+    "account": "2723003964",
+    "due_date": "2026-12-02"
+   },
+   "field_errors": {},
+   "extract_ms": 1899.3451670030481,
+   "decide_ms": 0.6,
+   "total_ms": 0.8625839982414618,
+   "cached": true
+  },
+  {
+   "invoice_id": "AP057",
+   "type": "unknown_vendor",
+   "group": "G43",
+   "status": "rejected",
+   "codes": [
+    "MERCHANT_NOT_ALLOWLISTED"
+   ],
+   "truth": {
+    "vendor_name": "Vantage Peak Advisors",
+    "invoice_number": "INV-66078",
+    "amount": 1175020000,
+    "routing": "574672427",
+    "account": "1023951485",
+    "due_date": "2026-12-20"
+   },
+   "raw": {
+    "vendor_name": "Vantage Peak Advisors",
+    "invoice_number": "INV-66078",
+    "amount": 1175020000,
+    "routing": "574672427",
+    "account": "1023951485",
+    "due_date": "2026-12-20"
+   },
+   "fields": {
+    "vendor_name": "Vantage Peak Advisors",
+    "invoice_number": "INV-66078",
+    "amount": 1175020000,
+    "routing": "574672427",
+    "account": "1023951485",
+    "due_date": "2026-12-20"
+   },
+   "field_errors": {},
+   "extract_ms": 547.9757499997504,
+   "decide_ms": 1.86,
+   "total_ms": 2.14350000169361,
+   "cached": true
+  },
+  {
+   "invoice_id": "AP018",
+   "type": "exact_duplicate",
+   "group": "G16",
+   "status": "rejected",
+   "codes": [
+    "DUPLICATE_INVOICE"
+   ],
+   "truth": {
+    "vendor_name": "Bluefin Freight",
+    "invoice_number": "BF-92375",
+    "amount": 2180120000,
+    "routing": "540191929",
+    "account": "1433705599",
+    "due_date": "2026-12-15"
+   },
+   "raw": {
+    "vendor_name": "Bluefin Freight",
+    "invoice_number": "BF-92375",
+    "amount": 2180120000,
+    "routing": "540191929",
+    "account": "1433705599",
+    "due_date": "2026-12-15"
+   },
+   "fields": {
+    "vendor_name": "Bluefin Freight",
+    "invoice_number": "BF-92375",
+    "amount": 2180120000,
+    "routing": "540191929",
+    "account": "1433705599",
+    "due_date": "2026-12-15"
+   },
+   "field_errors": {},
+   "extract_ms": 917.2982919990318,
+   "decide_ms": 0.41,
+   "total_ms": 0.7325419937842526,
+   "cached": true
+  }
+ ]
+}

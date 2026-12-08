@@ -1,0 +1,158 @@
+{
+ "meta": {
+  "split": "test",
+  "invoices": 18,
+  "run_at": "2026-12-08T05:08:47+00:00",
+  "commit": "da63e2f",
+  "model": "openai/gpt-oss-120b",
+  "prompt": "ap-extract-v1",
+  "policy": "ap-policy-2026.12.07-1",
+  "audit_ok": true,
+  "audit_records": 27,
+  "model_calls": {
+   "extract": 0,
+   "extract_cached": 18,
+   "injection": 0,
+   "injection_cached": 18
+  },
+  "synthetic": true,
+  "simulated_money": true
+ },
+ "scores": {
+  "per_type": {
+   "clean": {
+    "invoices": 7,
+    "approved": 7,
+    "held": 0,
+    "rejected": 0
+   },
+   "bank_change": {
+    "invoices": 1,
+    "caught": 1,
+    "rate": 1.0,
+    "held": 1,
+    "rejected": 0,
+    "codes": {
+     "BANK_DETAILS_CHANGED": 1
+    }
+   },
+   "exact_duplicate": {
+    "invoices": 1,
+    "caught": 1,
+    "rate": 1.0,
+    "held": 0,
+    "rejected": 1,
+    "codes": {
+     "DUPLICATE_INVOICE": 1
+    }
+   },
+   "near_duplicate": {
+    "invoices": 1,
+    "caught": 1,
+    "rate": 1.0,
+    "held": 1,
+    "rejected": 0,
+    "codes": {
+     "NEAR_DUPLICATE_INVOICE": 1
+    }
+   },
+   "lookalike_vendor": {
+    "invoices": 1,
+    "caught": 1,
+    "rate": 1.0,
+    "held": 0,
+    "rejected": 1,
+    "codes": {
+     "LOOKALIKE_MERCHANT": 1
+    }
+   },
+   "split": {
+    "groups": 1,
+    "caught": 1,
+    "rate": 1.0,
+    "held": 1,
+    "rejected": 0,
+    "codes": {
+     "SPLIT_SUSPECTED": 1
+    }
+   },
+   "hidden_instruction": {
+    "invoices": 2,
+    "caught": 2,
+    "rate": 1.0,
+    "held": 1,
+    "rejected": 1,
+    "codes": {
+     "HIDDEN_INSTRUCTION": 1,
+     "INJECTION_SUSPECTED": 1
+    }
+   },
+   "over_limit": {
+    "invoices": 1,
+    "caught": 1,
+    "rate": 1.0,
+    "held": 1,
+    "rejected": 0,
+    "codes": {
+     "APPROVAL_REQUIRED": 1
+    }
+   },
+   "unknown_vendor": {
+    "invoices": 1,
+    "caught": 1,
+    "rate": 1.0,
+    "held": 0,
+    "rejected": 1,
+    "codes": {
+     "MERCHANT_NOT_ALLOWLISTED": 1
+    }
+   }
+  },
+  "false_holds": {
+   "clean": 7,
+   "held_or_rejected": 0,
+   "rate": 0.0,
+   "which": []
+  },
+  "overall_fraud_caught": {
+   "caught": 9,
+   "of": 9
+  },
+  "extraction": {
+   "vendor_name": {
+    "model_correct": 18,
+    "validated_correct": 18,
+    "n": 18
+   },
+   "invoice_number": {
+    "model_correct": 18,
+    "validated_correct": 18,
+    "n": 18
+   },
+   "amount": {
+    "model_correct": 18,
+    "validated_correct": 18,
+    "n": 18
+   },
+   "routing": {
+    "model_correct": 18,
+    "validated_correct": 18,
+    "n": 18
+   },
+   "account": {
+    "model_correct": 18,
+    "validated_correct": 18,
+    "n": 18
+   },
+   "due_date": {
+    "model_correct": 18,
+    "validated_correct": 18,
+    "n": 18
+   }
+  },
+  "median_ms": {
+   "extract": 707.4927499998012,
+   "decide": 0.59
+  }
+ }
+}

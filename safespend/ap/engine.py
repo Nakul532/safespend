@@ -235,15 +235,22 @@ class ApEngine:
             status = "held"
         item = Item(doc.source_id, doc.received_at.isoformat(), doc.sender, doc.subject, (v.name if v else f.get("vendor_name") or ex.raw.get("vendor_name")),
                     mid, f, ex.raw, ex.errors, status, self._reasons(d), [d.decision_id], d.txn_id,
-                    timing={**(timing or {}), "decide_ms": round((time.perf_counter() - t0) * 1000, 2)},
+                    timing={"decide_ms": round((time.perf_counter() - t0) * 1000, 2), **(timing or {})},  # stored times win on replay
                     idempotency_key=key, payment_hash=req.payment_hash)
         self.items[doc.source_id] = item
         self.requests[doc.source_id] = req
         self.heads.append(self.head())
         return item
 
-    @staticmethod
-    def _reasons(d) -> list[dict]:
+    def _plain(self, text: str) -> str:
+        """Engine details name ids; the queue shows names."""
+        text = text.replace(f"agent {AGENT_ID}", "the AP agent").replace(f"agents of owner {OWNER_ID}", "the AP team")
+        text = text.replace("payment(s)", "payments").replace("1 payments", "1 payment")
+        for mid, m in self.gw.registry.merchants.items():
+            text = re.sub(rf"(?<![\w:-]){re.escape(mid)}(?![\w-])", m.name, text)
+        return text
+
+    def _reasons(self, d) -> list[dict]:
         if not d.failed_checks:
             return [{"code": "APPROVED", "label": "Approved", "detail": "every check passed"}]
         seen, out = set(), []
@@ -251,7 +258,8 @@ class ApEngine:
             if (str(c.code), c.detail) in seen:
                 continue
             seen.add((str(c.code), c.detail))
-            out.append({"code": str(c.code), "label": LABELS.get(str(c.code), str(c.code).replace("_", " ").capitalize()), "detail": c.detail})
+            out.append({"code": str(c.code), "label": LABELS.get(str(c.code), str(c.code).replace("_", " ").capitalize()),
+                        "detail": self._plain(c.detail)})
         return out
 
     def human(self, source_id: str, action: str, approver: str, name: str, at: datetime) -> tuple[Item, str | None]:

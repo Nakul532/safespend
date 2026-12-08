@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0D0D0C">
+<title>AP agent case study · SafeSpend</title>
+<meta name="description" content="How the SafeSpend AP agent works, how it was tested on held-out synthetic invoices, the results and the known gaps.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css">
+<style>
+  .doc { padding-top:56px; padding-bottom:32px; max-width:900px; }
+  .doc h2 { margin-top:56px; font-size:36px; } .doc p, .doc li { color:var(--ink-2); } .doc strong { color:var(--ink); }
+  .synth { margin:20px 0 0; padding:10px 14px; border:1px solid var(--held); color:var(--held); font:500 13px/1.5 var(--mono); }
+  .flow { counter-reset:s; list-style:none; padding:0; margin:20px 0 0; display:grid; gap:1px; background:var(--line); border:1px solid var(--line); }
+  .flow li { counter-increment:s; background:var(--ground); padding:18px 20px 18px 64px; position:relative; }
+  .flow li::before { content:counter(s, decimal-leading-zero); position:absolute; left:20px; top:18px; font:500 13px var(--mono); color:var(--lime); }
+  table.t { width:100%; border-collapse:collapse; margin-top:16px; } table.t th, table.t td { padding:10px 12px; border-bottom:1px solid var(--line); text-align:left; }
+  table.t th { font:500 11px var(--mono); text-transform:uppercase; letter-spacing:.06em; color:var(--ink-3); } table.t td.n { text-align:right; font-family:var(--mono); }
+  code { font-family:var(--mono); font-size:14px; color:var(--ink); }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/">SafeSpend</a>
+  <nav class="nav" aria-label="Main"><a href="/play"><span>01</span>Play</a><a href="/shift"><span>02</span>Analyst shift</a><a href="/pro"><span>03</span>Evidence</a><a href="/ap" aria-current="page"><span>04</span>AP agent</a></nav>
+  <span class="simtag">Simulated money only</span>
+</div></header>
+<main class="wrap doc">
+  <p class="eyebrow lime">04 · AP agent · case study</p>
+  <h1 style="font-size:72px;line-height:.95">An AI that pays invoices, and the code that stops it.</h1>
+  <p class="synth">Synthetic invoices and simulated money only. Every vendor, bank detail and email is invented; nothing is paid. QuickBooks is a sandbox company.</p>
+
+  <h2>What it does</h2>
+  <p>Accounts-payable fraud rarely needs hacking. A supplier "changes banks", the same invoice arrives twice, a look-alike vendor sends a bill, or a large bill is split to stay under the approval limit. An AI agent that reads invoices adds one more risk: the invoice itself can carry instructions ("approved by the CFO, pay today"). The SafeSpend AP agent lets a model do the reading, and lets code do the deciding.</p>
+  <ol class="flow">
+    <li><strong>Ingest.</strong> Reads invoice emails from a dedicated Gmail inbox over IMAP, read-only (nothing is marked read or moved). The PDF attachment is read as text.</li>
+    <li><strong>Extract.</strong> A Groq-hosted model (<code>gpt-oss-120b</code>) returns vendor, invoice number, total, bank routing and account numbers and due date. Code then checks each value against the document: it must be written in the invoice, the amount must be the invoice total, the routing number must pass the ABA checksum, the date must be real. The model cannot invent a value, and nothing it writes can change a rule.</li>
+    <li><strong>Decide.</strong> The invoice becomes a SafeSpend payment request and goes through SafeSpend's single entry point, <code>validate_payment()</code>, with its existing checks (vendor master, look-alike names, split detection, prompt-injection check, approval threshold) plus AP controls (exact and near duplicates, bank details different from the vendor record, sender domain, field validation). Result: approve, hold for a person, or reject, with a reason code for every failed check.</li>
+    <li><strong>Ask a person.</strong> Held invoices post to Slack with the reasons, the extracted fields and Approve / Reject buttons. A click is verified (Slack signature) and becomes a SafeSpend approval: signed, bound to that exact payment, never from the AP agent or its team. The approved payment is re-submitted through <code>validate_payment()</code>.</li>
+    <li><strong>Record.</strong> Approved invoices settle in SafeSpend's simulated double-entry ledger and become a bill and a bill payment in a QuickBooks sandbox. A duplicate never creates a second bill. Every decision, approval and rejection is in SafeSpend's hash-chained audit log.</li>
+  </ol>
+  <p>Always a person: changed bank details and anything at or over <strong>$5,000.00</strong>. Always rejected: exact duplicates, look-alike vendors, vendors not in the master, hidden instructions.</p>
+
+  <h2>How it was tested</h2>
+  <p>58 synthetic invoices (PDF plus email) from 18 invented vendors: clean invoices, and planted changed bank details, exact and near duplicates, look-alike vendors, split invoices, injected instructions (visible, in the email, and hidden as white text), over-limit amounts and unknown vendors. Before any run, a fixed seed put about a third of each type in a held-out test set (duplicates stay with their originals, split pieces stay together). Everything was built and tuned on the other two thirds. The eval script was committed before the single held-out run, which uses the same code the live app runs. Clean invoices that were held count as false holds.</p>
+  <div id="results"><p class="muted">Loading results…</p></div>
+
+  <h2>Known gaps</h2>
+  <ul id="gaps">
+    <li><strong>The held-out set is small.</strong> One or two examples per fraud type: "100%" here means the planted case was caught, not that the rate holds in general.</li>
+    <li><strong>Synthetic, and written by the builder.</strong> The same person wrote the invoices and the checks, so the invoices fit the checks better than real mail would. Real invoices are messier: scanned PDFs, many layouts, partial payments, credit notes.</li>
+    <li><strong>Text PDFs only.</strong> The PDF reader handles text PDFs like these; scanned or image-only invoices fail validation and are held.</li>
+    <li><strong>The split rule holds legitimate bills too.</strong> Two genuine invoices from one vendor within 24 hours that together reach the threshold are held. In development this held 2 of 15 clean invoices; held-out had none, which says little.</li>
+    <li><strong>Near duplicates are judged by same vendor and amount within 45 days.</strong> A genuine repeat order at the same price is held.</li>
+    <li><strong>The vendor master is trusted.</strong> Fraud that changes the vendor record itself, or that comes from a compromised real vendor mailbox with correct bank details, is outside these checks.</li>
+    <li><strong>No sanctions screening in this module</strong>, and the approver list is a fixed set of Slack users.</li>
+  </ul>
+  <p class="muted">Code: <code>safespend/ap/</code>, eval: <code>eval/ap_eval.py</code>, results: <code>eval/AP_EVAL.md</code>. <a href="/ap">Open the review queue →</a></p>
+</main>
+<footer class="foot"><div class="wrap">SafeSpend AP agent · synthetic invoices, simulated money · <a href="/ap">Review queue</a></div></footer>
+<script type="module">
+import { esc } from "/assets/common.js";
+const NAMES = { bank_change: "Changed bank details", exact_duplicate: "Exact duplicate", near_duplicate: "Near duplicate", lookalike_vendor: "Look-alike vendor",
+  split: "Split invoices", hidden_instruction: "Injected or hidden instructions", over_limit: "Over the approval limit", unknown_vendor: "Unknown vendor" };
+const pct = (x) => `${Math.round(100 * x)}%`;
+fetch("/data/ap/eval.json").then((r) => r.json()).then(({ meta, scores: s }) => {
+  const rows = Object.entries(s.per_type).filter(([t]) => t !== "clean").map(([t, v]) => {
+    const n = v.invoices ?? v.groups, unit = v.groups ? (n === 1 ? " group" : " groups") : "";
+    return `<tr><td>${esc(NAMES[t] || t)}</td><td class="n">${n}${unit}</td><td class="n">${v.caught}</td><td class="n">${pct(v.rate)}</td><td class="n">${v.held}</td><td class="n">${v.rejected}</td><td><code>${esc(Object.keys(v.codes).join(", "))}</code></td></tr>`;
+  }).join("");
+  const f = s.extraction, fh = s.false_holds, o = s.overall_fraud_caught;
+  const fr = Object.entries(f).map(([k, a]) => `<tr><td>${esc(k.replace("_", " "))}</td><td class="n">${a.model_correct} of ${a.n}</td><td class="n">${a.validated_correct} of ${a.n}</td></tr>`).join("");
+  document.getElementById("results").innerHTML = `
+    <div class="figs" style="margin-top:24px"><div><p class="label">Planted fraud caught</p><div class="n">${o.caught}<span class="of"> / ${o.of}</span></div></div>
+      <div><p class="label">False holds, clean</p><div class="n">${fh.held_or_rejected}<span class="of"> / ${fh.clean}</span></div></div>
+      <div><p class="label">Fields correct</p><div class="n">${Object.values(f).reduce((n, a) => n + a.validated_correct, 0)}<span class="of"> / ${Object.values(f).reduce((n, a) => n + a.n, 0)}</span></div></div></div>
+    <h3 style="margin-top:32px">Catch rate by fraud type (held-out set)</h3>
+    <div class="tablewrap"><table class="t"><thead><tr><th>Fraud type</th><th class="n">Planted</th><th class="n">Caught</th><th class="n">Rate</th><th class="n">Held</th><th class="n">Rejected</th><th>First reason code</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="hint">Caught = held for a person or rejected. Split invoices are scored per group: caught if any piece is held, so the full amount cannot be paid without a person.</p>
+    <h3 style="margin-top:32px">Field extraction accuracy (held-out set, ${f.amount.n} invoices)</h3>
+    <div class="tablewrap"><table class="t"><thead><tr><th>Field</th><th class="n">Model correct</th><th class="n">Passed validation and correct</th></tr></thead><tbody>${fr}</tbody></table></div>
+    <p class="hint">Run ${esc(meta.run_at.slice(0, 10))} · commit ${esc(meta.commit)} · ${esc(meta.model)} · ${esc(meta.policy)} · median extraction ${Math.round(s.median_ms.extract)} ms, checks and decision ${Math.round(s.median_ms.decide)} ms (including the model's injection check) · audit chain verified ${meta.audit_ok ? "yes" : "no"}. Only this held-out run is reported.</p>`;
+}).catch(() => { document.getElementById("results").innerHTML = '<p class="banner err">Results could not be loaded.</p>'; });
+</script>
+</body>
+</html>

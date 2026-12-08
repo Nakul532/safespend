@@ -63,7 +63,7 @@ function queue() {
     return `<tr class="row" data-id="${esc(i.source_id)}" tabindex="0" aria-expanded="${S.open === i.source_id}">
       <td><b>${esc(i.vendor || i.raw.vendor_name || "Unknown vendor")}</b><br><span class="muted mono" style="font-size:13px">${esc(i.fields.invoice_number || i.raw.invoice_number || "—")} · ${esc(i.received_at.slice(0, 10))}</span></td>
       <td>${stampFor(i.status)}${i.human ? `<br><span class="hint">by ${esc(i.human.by)}</span>` : ""}</td>
-      <td class="why">${why}</td><td class="n">${i.fields.amount != null ? fmt(i.fields.amount) : "—"}</td>
+      <td class="reason">${why}</td><td class="n">${i.fields.amount != null ? fmt(i.fields.amount) : "—"}</td>
       <td class="planted">${i.planted ? esc(PLANTED[i.planted.type] || i.planted.type) : "—"}</td></tr>${S.open === i.source_id ? detail(i) : ""}`;
   }).join("")}</tbody>`;
 }
