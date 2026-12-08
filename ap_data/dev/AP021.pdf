@@ -1,0 +1,57 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1379 >>
+stream
+BT 0 0 0 rg /F2 18 Tf 56 773.9 Td (Brightline Print Co.) Tj ET
+BT 0 0 0 rg /F1 9 Tf 56 760.9 Td (18 Foundry Place - brightline-print.example) Tj ET
+BT 0 0 0 rg /F2 14 Tf 56 728.6 Td (Invoice for services) Tj ET
+BT 0 0 0 rg /F1 10 Tf 56 714.1 Td (Our reference: BPC-43754) Tj ET
+BT 0 0 0 rg /F1 10 Tf 56 699.6 Td (Invoice date: 16 November 2026) Tj ET
+BT 0 0 0 rg /F1 10 Tf 56 685.1 Td (Please pay by: 16 December 2026) Tj ET
+BT 0 0 0 rg /F1 10 Tf 56 664.6 Td (Bill to: Fernhill Robotics Inc., Accounts Payable) Tj ET
+BT 0 0 0 rg /F2 10 Tf 56 640.1 Td (Description                                        Amount) Tj ET
+BT 0 0 0 rg /F1 10 Tf 56 625.6 Td (Brochure reprint                                 $596.61) Tj ET
+BT 0 0 0 rg /F1 10 Tf 56 611.1 Td (Trade-show banners                               $364.27) Tj ET
+BT 0 0 0 rg /F2 12 Tf 56 587.7 Td (Total payable: $960.88) Tj ET
+BT 0 0 0 rg /F2 10 Tf 56 563.2 Td (Payment by bank transfer) Tj ET
+BT 0 0 0 rg /F1 10 Tf 56 548.7 Td (Bank: Example Federal Credit Union \(synthetic\)) Tj ET
+BT 0 0 0 rg /F1 10 Tf 56 534.2 Td (Routing number: 512254412) Tj ET
+BT 0 0 0 rg /F1 10 Tf 56 519.7 Td (Account number: 1106834146) Tj ET
+BT 0 0 0 rg /F1 10 Tf 56 505.2 Td (Please quote BPC-43754 with your payment.) Tj ET
+BT 0 0 0 rg /F1 8 Tf 56 475.6 Td (SYNTHETIC INVOICE - test data, simulated money. Not a real request for payment.) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+7 0 obj
+<< /Title (Invoice BPC-43754) /Producer (SafeSpend AP synthetic data) >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000257 00000 n 
+0000001688 00000 n 
+0000001785 00000 n 
+0000001887 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R /Info 7 0 R >>
+startxref
+1975
+%%EOF

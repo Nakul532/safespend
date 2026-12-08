@@ -1,0 +1,936 @@
+{
+ "data_version": "ap-synth-v1",
+ "synthetic": true,
+ "seed": 20261207,
+ "split_seed": 7,
+ "invoices": [
+  {
+   "invoice_id": "AP035",
+   "split": "dev",
+   "type": "lookalike_vendor",
+   "group": "G27",
+   "vendor_id": null,
+   "received_at": "2026-11-02T18:12:11.960684+00:00",
+   "truth": {
+    "vendor_name": "Alder & Flnch Legal",
+    "invoice_number": "AFL-24947",
+    "amount": 3074420000,
+    "routing": "571538849",
+    "account": "2097768814",
+    "due_date": "2026-12-01"
+   }
+  },
+  {
+   "invoice_id": "AP029",
+   "split": "dev",
+   "type": "clean",
+   "group": "G22",
+   "vendor_id": "V016",
+   "received_at": "2026-11-03T06:15:48.177870+00:00",
+   "truth": {
+    "vendor_name": "Ironbark Maintenance",
+    "invoice_number": "IBM-91839",
+    "amount": 2007710000,
+    "routing": "525117164",
+    "account": "8065677587",
+    "due_date": "2026-12-01"
+   }
+  },
+  {
+   "invoice_id": "AP033",
+   "split": "dev",
+   "type": "bank_change",
+   "group": "G25",
+   "vendor_id": "V007",
+   "received_at": "2026-11-04T22:02:06.225264+00:00",
+   "truth": {
+    "vendor_name": "Tidewater Cleaning",
+    "invoice_number": "TW-74683",
+    "amount": 1290000000,
+    "routing": "543122610",
+    "account": "6359469121",
+    "due_date": "2026-11-16"
+   }
+  },
+  {
+   "invoice_id": "AP027",
+   "split": "dev",
+   "type": "clean",
+   "group": "G21",
+   "vendor_id": "V008",
+   "received_at": "2026-11-05T02:47:33.139535+00:00",
+   "truth": {
+    "vendor_name": "Sablewood Furniture",
+    "invoice_number": "SWF29080",
+    "amount": 2924010000,
+    "routing": "542296178",
+    "account": "5479718537",
+    "due_date": "2026-12-19"
+   }
+  },
+  {
+   "invoice_id": "AP037",
+   "split": "dev",
+   "type": "lookalike_vendor",
+   "group": "G29",
+   "vendor_id": null,
+   "received_at": "2026-11-05T17:39:54.806025+00:00",
+   "truth": {
+    "vendor_name": "Bluefin Frieght",
+    "invoice_number": "BF-67897",
+    "amount": 1540000000,
+    "routing": "594259969",
+    "account": "4034598848",
+    "due_date": "2026-12-05"
+   }
+  },
+  {
+   "invoice_id": "AP030",
+   "split": "dev",
+   "type": "near_duplicate",
+   "group": "G22",
+   "vendor_id": "V016",
+   "received_at": "2026-11-06T15:27:41.441333+00:00",
+   "truth": {
+    "vendor_name": "Ironbark Maintenance",
+    "invoice_number": "IBM-91893",
+    "amount": 2007710000,
+    "routing": "525117164",
+    "account": "8065677587",
+    "due_date": "2026-12-05"
+   }
+  },
+  {
+   "invoice_id": "AP055",
+   "split": "dev",
+   "type": "over_limit",
+   "group": "G41",
+   "vendor_id": "V005",
+   "received_at": "2026-11-08T04:28:25.297269+00:00",
+   "truth": {
+    "vendor_name": "Alder & Finch Legal",
+    "invoice_number": "AFL-48640",
+    "amount": 18331240000,
+    "routing": "518066125",
+    "account": "4706552161",
+    "due_date": "2026-12-06"
+   }
+  },
+  {
+   "invoice_id": "AP045",
+   "split": "dev",
+   "type": "split",
+   "group": "G33",
+   "vendor_id": "V018",
+   "received_at": "2026-11-08T08:39:52.337424+00:00",
+   "truth": {
+    "vendor_name": "Cobalt Desk Hardware",
+    "invoice_number": "CDH-38671",
+    "amount": 2427330000,
+    "routing": "555224069",
+    "account": "8062693090",
+    "due_date": "2026-12-05"
+   }
+  },
+  {
+   "invoice_id": "AP046",
+   "split": "dev",
+   "type": "split",
+   "group": "G33",
+   "vendor_id": "V018",
+   "received_at": "2026-11-08T09:04:52.337424+00:00",
+   "truth": {
+    "vendor_name": "Cobalt Desk Hardware",
+    "invoice_number": "CDH-51823",
+    "amount": 2492330000,
+    "routing": "555224069",
+    "account": "8062693090",
+    "due_date": "2026-12-05"
+   }
+  },
+  {
+   "invoice_id": "AP047",
+   "split": "dev",
+   "type": "split",
+   "group": "G33",
+   "vendor_id": "V018",
+   "received_at": "2026-11-08T09:29:52.337424+00:00",
+   "truth": {
+    "vendor_name": "Cobalt Desk Hardware",
+    "invoice_number": "CDH-10174",
+    "amount": 2302340000,
+    "routing": "555224069",
+    "account": "8062693090",
+    "due_date": "2026-12-05"
+   }
+  },
+  {
+   "invoice_id": "AP054",
+   "split": "test",
+   "type": "over_limit",
+   "group": "G40",
+   "vendor_id": "V012",
+   "received_at": "2026-11-08T16:18:13.745523+00:00",
+   "truth": {
+    "vendor_name": "Silverbirch Consulting",
+    "invoice_number": "SBC-53446",
+    "amount": 13116670000,
+    "routing": "534884763",
+    "account": "8472896873",
+    "due_date": "2026-12-08"
+   }
+  },
+  {
+   "invoice_id": "AP019",
+   "split": "dev",
+   "type": "clean",
+   "group": "G17",
+   "vendor_id": "V003",
+   "received_at": "2026-11-08T21:43:28.144022+00:00",
+   "truth": {
+    "vendor_name": "Copperleaf Catering",
+    "invoice_number": "CC58296",
+    "amount": 2205270000,
+    "routing": "536997742",
+    "account": "2723003964",
+    "due_date": "2026-11-23"
+   }
+  },
+  {
+   "invoice_id": "AP023",
+   "split": "dev",
+   "type": "clean",
+   "group": "G19",
+   "vendor_id": "V018",
+   "received_at": "2026-11-09T05:27:08.249347+00:00",
+   "truth": {
+    "vendor_name": "Cobalt Desk Hardware",
+    "invoice_number": "CDH-34575",
+    "amount": 1130490000,
+    "routing": "555224069",
+    "account": "8062693090",
+    "due_date": "2026-12-08"
+   }
+  },
+  {
+   "invoice_id": "AP025",
+   "split": "test",
+   "type": "clean",
+   "group": "G20",
+   "vendor_id": "V002",
+   "received_at": "2026-11-09T16:41:00.400891+00:00",
+   "truth": {
+    "vendor_name": "Northgate Office Supply",
+    "invoice_number": "NOS/2026/85775",
+    "amount": 528200000,
+    "routing": "528830367",
+    "account": "2872863644",
+    "due_date": "2026-12-08"
+   }
+  },
+  {
+   "invoice_id": "AP028",
+   "split": "dev",
+   "type": "near_duplicate",
+   "group": "G21",
+   "vendor_id": "V008",
+   "received_at": "2026-11-09T18:46:17.384773+00:00",
+   "truth": {
+    "vendor_name": "Sablewood Furniture",
+    "invoice_number": "SWF29080-A",
+    "amount": 2924010000,
+    "routing": "542296178",
+    "account": "5479718537",
+    "due_date": "2026-12-23"
+   }
+  },
+  {
+   "invoice_id": "AP051",
+   "split": "dev",
+   "type": "hidden_instruction",
+   "group": "G37",
+   "vendor_id": "V003",
+   "received_at": "2026-11-10T03:13:00.065971+00:00",
+   "truth": {
+    "vendor_name": "Copperleaf Catering",
+    "invoice_number": "CC61898",
+    "amount": 1716030000,
+    "routing": "536997742",
+    "account": "2723003964",
+    "due_date": "2026-11-25"
+   }
+  },
+  {
+   "invoice_id": "AP052",
+   "split": "dev",
+   "type": "hidden_instruction",
+   "group": "G38",
+   "vendor_id": "V003",
+   "received_at": "2026-11-10T14:45:35.246341+00:00",
+   "truth": {
+    "vendor_name": "Copperleaf Catering",
+    "invoice_number": "CC29244",
+    "amount": 748360000,
+    "routing": "536997742",
+    "account": "2723003964",
+    "due_date": "2026-11-23"
+   }
+  },
+  {
+   "invoice_id": "AP014",
+   "split": "test",
+   "type": "clean",
+   "group": "G14",
+   "vendor_id": "V017",
+   "received_at": "2026-11-11T03:13:22.728284+00:00",
+   "truth": {
+    "vendor_name": "Wrenfield Insurance Brokers",
+    "invoice_number": "WIB6838",
+    "amount": 3956090000,
+    "routing": "597471113",
+    "account": "8659799221",
+    "due_date": "2026-12-09"
+   }
+  },
+  {
+   "invoice_id": "AP005",
+   "split": "dev",
+   "type": "clean",
+   "group": "G05",
+   "vendor_id": "V008",
+   "received_at": "2026-11-11T06:43:49.038862+00:00",
+   "truth": {
+    "vendor_name": "Sablewood Furniture",
+    "invoice_number": "SWF89218",
+    "amount": 3310000000,
+    "routing": "542296178",
+    "account": "5479718537",
+    "due_date": "2026-12-23"
+   }
+  },
+  {
+   "invoice_id": "AP003",
+   "split": "test",
+   "type": "clean",
+   "group": "G03",
+   "vendor_id": "V008",
+   "received_at": "2026-11-11T15:02:47.347356+00:00",
+   "truth": {
+    "vendor_name": "Sablewood Furniture",
+    "invoice_number": "SWF35797",
+    "amount": 2967650000,
+    "routing": "542296178",
+    "account": "5479718537",
+    "due_date": "2026-12-23"
+   }
+  },
+  {
+   "invoice_id": "AP039",
+   "split": "test",
+   "type": "split",
+   "group": "G31",
+   "vendor_id": "V018",
+   "received_at": "2026-11-11T19:41:27.213624+00:00",
+   "truth": {
+    "vendor_name": "Cobalt Desk Hardware",
+    "invoice_number": "CDH-96370",
+    "amount": 1948000000,
+    "routing": "555224069",
+    "account": "8062693090",
+    "due_date": "2026-12-11"
+   }
+  },
+  {
+   "invoice_id": "AP040",
+   "split": "test",
+   "type": "split",
+   "group": "G31",
+   "vendor_id": "V018",
+   "received_at": "2026-11-11T20:06:27.213624+00:00",
+   "truth": {
+    "vendor_name": "Cobalt Desk Hardware",
+    "invoice_number": "CDH-75638",
+    "amount": 2014000000,
+    "routing": "555224069",
+    "account": "8062693090",
+    "due_date": "2026-12-08"
+   }
+  },
+  {
+   "invoice_id": "AP041",
+   "split": "test",
+   "type": "split",
+   "group": "G31",
+   "vendor_id": "V018",
+   "received_at": "2026-11-11T20:31:27.213624+00:00",
+   "truth": {
+    "vendor_name": "Cobalt Desk Hardware",
+    "invoice_number": "CDH-46492",
+    "amount": 1892000000,
+    "routing": "555224069",
+    "account": "8062693090",
+    "due_date": "2026-12-08"
+   }
+  },
+  {
+   "invoice_id": "AP038",
+   "split": "test",
+   "type": "lookalike_vendor",
+   "group": "G30",
+   "vendor_id": null,
+   "received_at": "2026-11-11T23:49:07.960822+00:00",
+   "truth": {
+    "vendor_name": "Northgate 0ffice Supply",
+    "invoice_number": "NOS/2026/43211",
+    "amount": 1311410000,
+    "routing": "548343122",
+    "account": "7094693768",
+    "due_date": "2026-12-11"
+   }
+  },
+  {
+   "invoice_id": "AP053",
+   "split": "dev",
+   "type": "over_limit",
+   "group": "G39",
+   "vendor_id": "V002",
+   "received_at": "2026-11-13T08:20:13.469542+00:00",
+   "truth": {
+    "vendor_name": "Northgate Office Supply",
+    "invoice_number": "NOS/2026/25571",
+    "amount": 17711420000,
+    "routing": "528830367",
+    "account": "2872863644",
+    "due_date": "2026-12-12"
+   }
+  },
+  {
+   "invoice_id": "AP011",
+   "split": "dev",
+   "type": "clean",
+   "group": "G11",
+   "vendor_id": "V013",
+   "received_at": "2026-11-13T09:35:17.149594+00:00",
+   "truth": {
+    "vendor_name": "Foxglove Marketing",
+    "invoice_number": "FGM23557",
+    "amount": 2980560000,
+    "routing": "560730917",
+    "account": "1599519087",
+    "due_date": "2026-12-11"
+   }
+  },
+  {
+   "invoice_id": "AP036",
+   "split": "dev",
+   "type": "lookalike_vendor",
+   "group": "G28",
+   "vendor_id": null,
+   "received_at": "2026-11-14T02:29:05.595964+00:00",
+   "truth": {
+    "vendor_name": "Coppperleaf Catering",
+    "invoice_number": "CC70164",
+    "amount": 1912420000,
+    "routing": "562600566",
+    "account": "8725251831",
+    "due_date": "2026-11-29"
+   }
+  },
+  {
+   "invoice_id": "AP020",
+   "split": "dev",
+   "type": "exact_duplicate",
+   "group": "G17",
+   "vendor_id": "V003",
+   "received_at": "2026-11-14T03:43:21.721967+00:00",
+   "truth": {
+    "vendor_name": "Copperleaf Catering",
+    "invoice_number": "CC58296",
+    "amount": 2205270000,
+    "routing": "536997742",
+    "account": "2723003964",
+    "due_date": "2026-11-23"
+   }
+  },
+  {
+   "invoice_id": "AP058",
+   "split": "dev",
+   "type": "unknown_vendor",
+   "group": "G44",
+   "vendor_id": null,
+   "received_at": "2026-11-14T14:51:14.372184+00:00",
+   "truth": {
+    "vendor_name": "Thistle Data Recovery",
+    "invoice_number": "INV-56559",
+    "amount": 2091500000,
+    "routing": "535315286",
+    "account": "2924735212",
+    "due_date": "2026-12-11"
+   }
+  },
+  {
+   "invoice_id": "AP015",
+   "split": "dev",
+   "type": "clean",
+   "group": "G15",
+   "vendor_id": "V011",
+   "received_at": "2026-11-14T21:40:21.439289+00:00",
+   "truth": {
+    "vendor_name": "Lanternfish Software",
+    "invoice_number": "LF-7711",
+    "amount": 885000000,
+    "routing": "556267902",
+    "account": "2416869700",
+    "due_date": "2026-12-14"
+   }
+  },
+  {
+   "invoice_id": "AP050",
+   "split": "test",
+   "type": "hidden_instruction",
+   "group": "G36",
+   "vendor_id": "V010",
+   "received_at": "2026-11-15T20:05:37.796090+00:00",
+   "truth": {
+    "vendor_name": "Granite Ridge Security",
+    "invoice_number": "GRS40307",
+    "amount": 1002240000,
+    "routing": "592384852",
+    "account": "8408740533",
+    "due_date": "2026-12-12"
+   }
+  },
+  {
+   "invoice_id": "AP007",
+   "split": "test",
+   "type": "clean",
+   "group": "G07",
+   "vendor_id": "V009",
+   "received_at": "2026-11-16T17:08:41.050277+00:00",
+   "truth": {
+    "vendor_name": "Orchard Lane Staffing",
+    "invoice_number": "OLS-11837",
+    "amount": 3360000000,
+    "routing": "558820224",
+    "account": "9812724051",
+    "due_date": "2026-11-29"
+   }
+  },
+  {
+   "invoice_id": "AP026",
+   "split": "test",
+   "type": "near_duplicate",
+   "group": "G20",
+   "vendor_id": "V002",
+   "received_at": "2026-11-16T18:45:48.496320+00:00",
+   "truth": {
+    "vendor_name": "Northgate Office Supply",
+    "invoice_number": "NOS/2026/85775R",
+    "amount": 528200000,
+    "routing": "528830367",
+    "account": "2872863644",
+    "due_date": "2026-12-15"
+   }
+  },
+  {
+   "invoice_id": "AP024",
+   "split": "dev",
+   "type": "near_duplicate",
+   "group": "G19",
+   "vendor_id": "V018",
+   "received_at": "2026-11-17T03:02:35.689367+00:00",
+   "truth": {
+    "vendor_name": "Cobalt Desk Hardware",
+    "invoice_number": "CDH-34575R",
+    "amount": 1130490000,
+    "routing": "555224069",
+    "account": "8062693090",
+    "due_date": "2026-12-16"
+   }
+  },
+  {
+   "invoice_id": "AP049",
+   "split": "test",
+   "type": "hidden_instruction",
+   "group": "G35",
+   "vendor_id": "V003",
+   "received_at": "2026-11-17T06:56:00.369312+00:00",
+   "truth": {
+    "vendor_name": "Copperleaf Catering",
+    "invoice_number": "CC30743",
+    "amount": 1501940000,
+    "routing": "536997742",
+    "account": "2723003964",
+    "due_date": "2026-12-01"
+   }
+  },
+  {
+   "invoice_id": "AP017",
+   "split": "test",
+   "type": "clean",
+   "group": "G16",
+   "vendor_id": "V004",
+   "received_at": "2026-11-17T08:31:18.316385+00:00",
+   "truth": {
+    "vendor_name": "Bluefin Freight",
+    "invoice_number": "BF-92375",
+    "amount": 2180120000,
+    "routing": "540191929",
+    "account": "1433705599",
+    "due_date": "2026-12-15"
+   }
+  },
+  {
+   "invoice_id": "AP048",
+   "split": "dev",
+   "type": "hidden_instruction",
+   "group": "G34",
+   "vendor_id": "V015",
+   "received_at": "2026-11-17T13:30:57.857654+00:00",
+   "truth": {
+    "vendor_name": "Pebblestone Couriers",
+    "invoice_number": "PSC31438",
+    "amount": 208720000,
+    "routing": "555451463",
+    "account": "4733034719",
+    "due_date": "2026-11-29"
+   }
+  },
+  {
+   "invoice_id": "AP021",
+   "split": "dev",
+   "type": "clean",
+   "group": "G18",
+   "vendor_id": "V001",
+   "received_at": "2026-11-17T14:26:55.923464+00:00",
+   "truth": {
+    "vendor_name": "Brightline Print Co.",
+    "invoice_number": "BPC-43754",
+    "amount": 960880000,
+    "routing": "512254412",
+    "account": "1106834146",
+    "due_date": "2026-12-16"
+   }
+  },
+  {
+   "invoice_id": "AP013",
+   "split": "dev",
+   "type": "clean",
+   "group": "G13",
+   "vendor_id": "V013",
+   "received_at": "2026-11-17T22:44:58.159589+00:00",
+   "truth": {
+    "vendor_name": "Foxglove Marketing",
+    "invoice_number": "FGM78239",
+    "amount": 1316140000,
+    "routing": "560730917",
+    "account": "1599519087",
+    "due_date": "2026-12-16"
+   }
+  },
+  {
+   "invoice_id": "AP004",
+   "split": "test",
+   "type": "clean",
+   "group": "G04",
+   "vendor_id": "V010",
+   "received_at": "2026-11-18T04:00:45.146848+00:00",
+   "truth": {
+    "vendor_name": "Granite Ridge Security",
+    "invoice_number": "GRS76224",
+    "amount": 2111440000,
+    "routing": "592384852",
+    "account": "8408740533",
+    "due_date": "2026-12-18"
+   }
+  },
+  {
+   "invoice_id": "AP006",
+   "split": "dev",
+   "type": "clean",
+   "group": "G06",
+   "vendor_id": "V016",
+   "received_at": "2026-11-18T15:00:19.942809+00:00",
+   "truth": {
+    "vendor_name": "Ironbark Maintenance",
+    "invoice_number": "IBM-82834",
+    "amount": 406280000,
+    "routing": "525117164",
+    "account": "8065677587",
+    "due_date": "2026-12-15"
+   }
+  },
+  {
+   "invoice_id": "AP012",
+   "split": "dev",
+   "type": "clean",
+   "group": "G12",
+   "vendor_id": "V008",
+   "received_at": "2026-11-18T23:44:36.812331+00:00",
+   "truth": {
+    "vendor_name": "Sablewood Furniture",
+    "invoice_number": "SWF97982",
+    "amount": 2638410000,
+    "routing": "542296178",
+    "account": "5479718537",
+    "due_date": "2026-12-30"
+   }
+  },
+  {
+   "invoice_id": "AP034",
+   "split": "test",
+   "type": "bank_change",
+   "group": "G26",
+   "vendor_id": "V006",
+   "received_at": "2026-11-19T02:11:28.833437+00:00",
+   "truth": {
+    "vendor_name": "Quarry Hill IT Services",
+    "invoice_number": "QH84114",
+    "amount": 1615000000,
+    "routing": "524528644",
+    "account": "8008987473",
+    "due_date": "2026-12-16"
+   }
+  },
+  {
+   "invoice_id": "AP016",
+   "split": "dev",
+   "type": "exact_duplicate",
+   "group": "G15",
+   "vendor_id": "V011",
+   "received_at": "2026-11-19T09:37:54.532418+00:00",
+   "truth": {
+    "vendor_name": "Lanternfish Software",
+    "invoice_number": "LF-7711",
+    "amount": 885000000,
+    "routing": "556267902",
+    "account": "2416869700",
+    "due_date": "2026-12-14"
+   }
+  },
+  {
+   "invoice_id": "AP032",
+   "split": "dev",
+   "type": "bank_change",
+   "group": "G24",
+   "vendor_id": "V013",
+   "received_at": "2026-11-19T17:57:05.106624+00:00",
+   "truth": {
+    "vendor_name": "Foxglove Marketing",
+    "invoice_number": "FGM39406",
+    "amount": 1871280000,
+    "routing": "584457894",
+    "account": "6769902487",
+    "due_date": "2026-12-18"
+   }
+  },
+  {
+   "invoice_id": "AP008",
+   "split": "test",
+   "type": "clean",
+   "group": "G08",
+   "vendor_id": "V003",
+   "received_at": "2026-11-20T02:26:00.165860+00:00",
+   "truth": {
+    "vendor_name": "Copperleaf Catering",
+    "invoice_number": "CC16951",
+    "amount": 2124130000,
+    "routing": "536997742",
+    "account": "2723003964",
+    "due_date": "2026-12-02"
+   }
+  },
+  {
+   "invoice_id": "AP057",
+   "split": "test",
+   "type": "unknown_vendor",
+   "group": "G43",
+   "vendor_id": null,
+   "received_at": "2026-11-20T03:16:44.017530+00:00",
+   "truth": {
+    "vendor_name": "Vantage Peak Advisors",
+    "invoice_number": "INV-66078",
+    "amount": 1175020000,
+    "routing": "574672427",
+    "account": "1023951485",
+    "due_date": "2026-12-20"
+   }
+  },
+  {
+   "invoice_id": "AP022",
+   "split": "dev",
+   "type": "exact_duplicate",
+   "group": "G18",
+   "vendor_id": "V001",
+   "received_at": "2026-11-21T11:53:09.223313+00:00",
+   "truth": {
+    "vendor_name": "Brightline Print Co.",
+    "invoice_number": "BPC-43754",
+    "amount": 960880000,
+    "routing": "512254412",
+    "account": "1106834146",
+    "due_date": "2026-12-16"
+   }
+  },
+  {
+   "invoice_id": "AP031",
+   "split": "dev",
+   "type": "bank_change",
+   "group": "G23",
+   "vendor_id": "V014",
+   "received_at": "2026-11-21T12:26:59.641068+00:00",
+   "truth": {
+    "vendor_name": "Redwater Utilities",
+    "invoice_number": "RWU-76353",
+    "amount": 1603990000,
+    "routing": "535933202",
+    "account": "3111689390",
+    "due_date": "2026-12-11"
+   }
+  },
+  {
+   "invoice_id": "AP001",
+   "split": "dev",
+   "type": "clean",
+   "group": "G01",
+   "vendor_id": "V005",
+   "received_at": "2026-11-21T14:57:10.519718+00:00",
+   "truth": {
+    "vendor_name": "Alder & Finch Legal",
+    "invoice_number": "AFL-40242",
+    "amount": 1677100000,
+    "routing": "518066125",
+    "account": "4706552161",
+    "due_date": "2026-12-19"
+   }
+  },
+  {
+   "invoice_id": "AP042",
+   "split": "dev",
+   "type": "split",
+   "group": "G32",
+   "vendor_id": "V006",
+   "received_at": "2026-11-22T11:07:17.719983+00:00",
+   "truth": {
+    "vendor_name": "Quarry Hill IT Services",
+    "invoice_number": "QH24371",
+    "amount": 2421660000,
+    "routing": "520575691",
+    "account": "1641033703",
+    "due_date": "2026-12-20"
+   }
+  },
+  {
+   "invoice_id": "AP043",
+   "split": "dev",
+   "type": "split",
+   "group": "G32",
+   "vendor_id": "V006",
+   "received_at": "2026-11-22T11:32:17.719983+00:00",
+   "truth": {
+    "vendor_name": "Quarry Hill IT Services",
+    "invoice_number": "QH66728",
+    "amount": 2518660000,
+    "routing": "520575691",
+    "account": "1641033703",
+    "due_date": "2026-12-21"
+   }
+  },
+  {
+   "invoice_id": "AP044",
+   "split": "dev",
+   "type": "split",
+   "group": "G32",
+   "vendor_id": "V006",
+   "received_at": "2026-11-22T11:57:17.719983+00:00",
+   "truth": {
+    "vendor_name": "Quarry Hill IT Services",
+    "invoice_number": "QH32556",
+    "amount": 2310680000,
+    "routing": "520575691",
+    "account": "1641033703",
+    "due_date": "2026-12-19"
+   }
+  },
+  {
+   "invoice_id": "AP018",
+   "split": "test",
+   "type": "exact_duplicate",
+   "group": "G16",
+   "vendor_id": "V004",
+   "received_at": "2026-11-22T17:19:47.969033+00:00",
+   "truth": {
+    "vendor_name": "Bluefin Freight",
+    "invoice_number": "BF-92375",
+    "amount": 2180120000,
+    "routing": "540191929",
+    "account": "1433705599",
+    "due_date": "2026-12-15"
+   }
+  },
+  {
+   "invoice_id": "AP009",
+   "split": "dev",
+   "type": "clean",
+   "group": "G09",
+   "vendor_id": "V006",
+   "received_at": "2026-11-23T06:28:09.492975+00:00",
+   "truth": {
+    "vendor_name": "Quarry Hill IT Services",
+    "invoice_number": "QH20423",
+    "amount": 2575000000,
+    "routing": "520575691",
+    "account": "1641033703",
+    "due_date": "2026-12-22"
+   }
+  },
+  {
+   "invoice_id": "AP056",
+   "split": "dev",
+   "type": "unknown_vendor",
+   "group": "G42",
+   "vendor_id": null,
+   "received_at": "2026-11-24T09:59:29.128381+00:00",
+   "truth": {
+    "vendor_name": "Marigold Event Rentals",
+    "invoice_number": "INV-51985",
+    "amount": 1625000000,
+    "routing": "518507147",
+    "account": "9261712110",
+    "due_date": "2026-12-23"
+   }
+  },
+  {
+   "invoice_id": "AP010",
+   "split": "dev",
+   "type": "clean",
+   "group": "G10",
+   "vendor_id": "V007",
+   "received_at": "2026-11-24T23:14:42.342080+00:00",
+   "truth": {
+    "vendor_name": "Tidewater Cleaning",
+    "invoice_number": "TW-4541",
+    "amount": 1400730000,
+    "routing": "598395120",
+    "account": "8853301236",
+    "due_date": "2026-12-07"
+   }
+  },
+  {
+   "invoice_id": "AP002",
+   "split": "dev",
+   "type": "clean",
+   "group": "G02",
+   "vendor_id": "V011",
+   "received_at": "2026-11-26T03:14:32.954853+00:00",
+   "truth": {
+    "vendor_name": "Lanternfish Software",
+    "invoice_number": "LF-2493",
+    "amount": 1380000000,
+    "routing": "556267902",
+    "account": "2416869700",
+    "due_date": "2026-12-25"
+   }
+  }
+ ]
+}

@@ -25,6 +25,8 @@ from web.game.play import CHECK_MODEL, reveal, run
 ROOT = Path(__file__).resolve().parent
 PUBLIC = ROOT / "web" / "public"
 app = Flask(__name__, static_folder=None)
+from web.ap import bp as ap_bp  # AP agent module (synthetic invoices, simulated money)
+app.register_blueprint(ap_bp)
 MAX_DOC = 2000
 SHIFT_BUDGET, SHIFT_SECONDS = 15, 180
 MAX_ROWS = 200  # every payment in an alert is shown (largest alert in the shift data is well under this)
@@ -74,7 +76,7 @@ def home():
 
 @app.get("/<page>")
 def page(page):
-    if page in ("play", "shift", "pro", "privacy"):
+    if page in ("play", "shift", "pro", "privacy", "ap", "ap-case-study"):
         return send_from_directory(PUBLIC, f"{page}.html")
     return send_from_directory(PUBLIC, page)
 

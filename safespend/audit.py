@@ -27,6 +27,7 @@ class EventType(StrEnum):
     BREAKER_RESUMED = "BREAKER_RESUMED"
     BREAKER_RESUME_REFUSED = "BREAKER_RESUME_REFUSED"
     AML_ALERT = "AML_ALERT"
+    HUMAN_REJECTED = "HUMAN_REJECTED"  # AP agent module: a person rejected a held invoice
 
 
 @dataclass(frozen=True)

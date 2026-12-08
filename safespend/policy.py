@@ -42,7 +42,10 @@ _WAITS_FOR_APPROVAL = {ReasonCode.APPROVAL_REQUIRED, ReasonCode.APPROVAL_EXPIRED
                        ReasonCode.INJECTION_SUSPECTED, ReasonCode.AML_HOLD,
                        ReasonCode.SPLIT_SUSPECTED, ReasonCode.LOOKALIKE_REVIEW,
                        ReasonCode.RECURRING_COMMITMENT, ReasonCode.STORED_CREDENTIAL,
-                       ReasonCode.INTENT_MISMATCH}
+                       ReasonCode.INTENT_MISMATCH,
+                       # AP agent module (safespend.ap): invoice controls that always need a person.
+                       ReasonCode.NEAR_DUPLICATE_INVOICE, ReasonCode.BANK_DETAILS_CHANGED,
+                       ReasonCode.SENDER_DOMAIN_MISMATCH, ReasonCode.FIELD_INVALID}
 
 
 class _Ctx:
