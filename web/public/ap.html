@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0D0D0C">
+<title>AP agent · review queue · SafeSpend</title>
+<meta name="description" content="SafeSpend AP agent: an AI accounts-payable agent with SafeSpend as its safety layer. Synthetic invoices, simulated money.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css">
+<style>
+  .synth { margin:20px 0 0; padding:10px 14px; border:1px solid var(--held); color:var(--held); font:500 13px/1.5 var(--mono); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+  .chip { font:500 12px var(--mono); text-transform:uppercase; letter-spacing:.05em; padding:6px 10px; border:1px solid var(--line-2); color:var(--ink-3); }
+  .chip.on { border-color:var(--approved); color:var(--approved); }
+  .filters { display:flex; flex-wrap:wrap; gap:0; margin:36px 0 0; border:1px solid var(--line); width:fit-content; }
+  .filters button { min-height:48px; padding:0 18px; background:transparent; border:0; border-right:1px solid var(--line); color:var(--ink-2); font:500 13px var(--mono); text-transform:uppercase; letter-spacing:.05em; cursor:pointer; }
+  .filters button:last-child { border-right:0; }
+  .filters button[aria-pressed="true"] { background:var(--lime); color:var(--on-lime); }
+  table.q { width:100%; border-collapse:collapse; margin-top:16px; }
+  table.q th { text-align:left; font:500 11px var(--mono); text-transform:uppercase; letter-spacing:.06em; color:var(--ink-3); padding:10px 12px; border-bottom:1px solid var(--line); }
+  table.q td { padding:14px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  table.q tr.row { cursor:pointer; } table.q tr.row:hover td { background:var(--surface); }
+  table.q td.n { text-align:right; font-family:var(--mono); white-space:nowrap; }
+  .why { color:var(--ink-2); font-size:15px; } .why small { display:block; color:var(--ink-3); font-size:13px; margin-top:2px; }
+  .planted { font:500 11px var(--mono); color:var(--ink-3); text-transform:uppercase; letter-spacing:.04em; }
+  tr.detail td { background:var(--surface); padding:22px; }
+  .dgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:24px; }
+  .dgrid dl { display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin:0; font-size:15px; }
+  .dgrid dt { color:var(--ink-3); font:500 12px var(--mono); text-transform:uppercase; letter-spacing:.04em; padding-top:3px; }
+  .dgrid dd { margin:0; font-family:var(--mono); word-break:break-word; }
+  .bad { color:var(--blocked); }
+  .admin { margin-top:48px; } .admin input { min-height:48px; padding:0 14px; background:var(--ground); color:var(--ink); border:1px solid var(--line-2); font:15px var(--mono); width:min(360px, 100%); }
+  @media (max-width:760px) { table.q thead { display:none; } table.q tr.row td { display:block; border:0; padding:4px 12px; } table.q tr.row td:first-child { padding-top:16px; } table.q tr.row td:last-child { padding-bottom:16px; border-bottom:1px solid var(--line); } table.q td.n { text-align:left; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/">SafeSpend</a>
+  <nav class="nav" aria-label="Main"><a href="/play"><span>01</span>Play</a><a href="/shift"><span>02</span>Analyst shift</a><a href="/pro"><span>03</span>Evidence</a><a href="/ap" aria-current="page"><span>04</span>AP agent</a></nav>
+  <span class="simtag">Simulated money only</span>
+</div></header>
+<main class="wrap" style="padding-top:56px;padding-bottom:24px">
+  <p class="eyebrow lime">04 · AP agent</p>
+  <h1 style="font-size:72px;line-height:.95">Invoices in. Code decides what gets paid.</h1>
+  <p class="lead" style="max-width:760px;margin-top:20px">An AI accounts-payable agent reads supplier invoices from an inbox and extracts the fields. SafeSpend's checks decide: approve, hold for a person in Slack, or reject. Approved invoices become bills and payments in a QuickBooks sandbox. <a href="/ap-case-study">How it was tested →</a></p>
+  <p class="synth">Synthetic invoices and simulated money only. Every vendor, bank detail and email is invented; nothing is paid.</p>
+  <div id="dash" aria-live="polite"><p class="muted">Loading…</p></div>
+  <div class="filters" role="group" aria-label="Filter the queue" id="filters"></div>
+  <div class="tablewrap"><table class="q" id="queue"></table></div>
+  <details class="fold admin"><summary>Operator controls <span class="muted">need the admin token</span></summary><div class="body">
+    <p class="muted" style="margin-top:0">Fetch new invoices from the inbox (read-only), push approved invoices to QuickBooks, or connect the QuickBooks sandbox. The token stays in this tab only.</p>
+    <label class="label" for="tok">Admin token</label><input id="tok" type="password" autocomplete="off">
+    <div class="actions" style="margin-top:14px;gap:12px"><button class="btn btn-p" id="b-ingest">Fetch inbox</button><button class="btn btn-s" id="b-sync">Sync QuickBooks</button><button class="btn btn-s" id="b-connect">Connect QuickBooks</button></div>
+    <pre id="out" class="hint" style="white-space:pre-wrap"></pre>
+  </div></details>
+</main>
+<footer class="foot"><div class="wrap">SafeSpend AP agent · synthetic invoices, simulated money · <a href="/ap-case-study">Case study</a> · <a href="/api/ap/audit">Audit log (JSON lines)</a></div></footer>
+<script type="module" src="/assets/ap.js"></script>
+</body>
+</html>
